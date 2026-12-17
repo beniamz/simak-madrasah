@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PaymentScheduleResource\Pages;
+use App\Filament\Support\BillingGuideCard;
 use App\Models\AcademicYear;
 use App\Models\PaymentRule;
 use App\Models\PaymentSchedule;
@@ -41,6 +42,8 @@ class PaymentScheduleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            BillingGuideCard::make('schedules')
+                ->visibleOn('create'),
             Section::make('Jadwal Penagihan & Jatuh Tempo')
                 ->columns(2)
                 ->schema([

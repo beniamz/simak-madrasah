@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\InvoiceStatus;
 use App\Enums\StudentStatus;
 use App\Filament\Resources\InvoiceResource\Pages;
+use App\Filament\Support\BillingGuideCard;
 use App\Models\AcademicYear;
 use App\Models\Invoice;
 use App\Models\PaymentType;
@@ -60,6 +61,8 @@ class InvoiceResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            BillingGuideCard::make('invoices')
+                ->visibleOn('create'),
             Section::make('Informasi Tagihan Manual')
                 ->columns(2)
                 ->schema([

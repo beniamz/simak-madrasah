@@ -24,6 +24,14 @@ class StudentsTemplateExport implements FromArray, ShouldAutoSize, WithHeadings
             'telepon',
             'tanggal_masuk',
             'kode_kelas',
+            'nama_orang_tua',
+            'hubungan_wali',
+            'no_hp_wali',
+            'email_wali',
+            'alamat_wali',
+            'pekerjaan_wali',
+            'akses_portal_wali',
+            'password_portal',
         ];
     }
 
@@ -44,6 +52,14 @@ class StudentsTemplateExport implements FromArray, ShouldAutoSize, WithHeadings
                 '081234567890',
                 '15-07-2026',
                 'VII-A',
+                'Bapak Hidayat',
+                'ayah',
+                '081345678901',
+                'hidayat.wali@contoh.id',
+                'Jl. Madrasah No. 10',
+                'Wiraswasta',
+                'ya',
+                'WaliSimak#2026',
             ],
         ];
     }

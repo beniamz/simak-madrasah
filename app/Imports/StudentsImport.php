@@ -3,14 +3,19 @@
 namespace App\Imports;
 
 use App\Enums\Gender;
+use App\Enums\GuardianRelationship;
 use App\Enums\StudentStatus;
+use App\Enums\UserRole;
 use App\Models\AcademicYear;
+use App\Models\ParentProfile;
 use App\Models\SchoolClass;
 use App\Models\Student;
+use App\Models\User;
 use App\Services\StudentPlacementService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -19,6 +24,12 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 class StudentsImport implements ToCollection, WithHeadingRow
 {
     public int $importedCount = 0;
+
+    public int $parentsCreatedCount = 0;
+
+    public int $parentsLinkedCount = 0;
+
+    public int $portalAccountsCreatedCount = 0;
 
     /**
      * @var array<int, string>
@@ -47,6 +58,20 @@ class StudentsImport implements ToCollection, WithHeadingRow
                 'telepon' => filled($row['telepon'] ?? null) ? trim((string) $row['telepon']) : null,
                 'tanggal_masuk' => $this->parseDate($row['tanggal_masuk'] ?? null) ?? now()->format('Y-m-d'),
                 'kode_kelas' => filled($row['kode_kelas'] ?? null) ? trim((string) $row['kode_kelas']) : null,
+                'nama_orang_tua' => filled($row['nama_orang_tua'] ?? ($row['nama_wali'] ?? null))
+                    ? trim((string) ($row['nama_orang_tua'] ?? $row['nama_wali']))
+                    : null,
+                'hubungan_wali' => filled($row['hubungan_wali'] ?? null) ? strtolower(trim((string) $row['hubungan_wali'])) : 'wali',
+                'no_hp_wali' => filled($row['no_hp_wali'] ?? ($row['telepon_wali'] ?? null))
+                    ? trim((string) ($row['no_hp_wali'] ?? $row['telepon_wali']))
+                    : null,
+                'email_wali' => filled($row['email_wali'] ?? null) ? strtolower(trim((string) $row['email_wali'])) : null,
+                'alamat_wali' => filled($row['alamat_wali'] ?? null) ? trim((string) $row['alamat_wali']) : null,
+                'pekerjaan_wali' => filled($row['pekerjaan_wali'] ?? null) ? trim((string) $row['pekerjaan_wali']) : null,
+                'akses_portal_wali' => $this->parseBooleanFlag($row['akses_portal_wali'] ?? null, true),
+                'password_portal' => filled($row['password_portal'] ?? null) ? trim((string) $row['password_portal']) : null,
+                'create_portal_requested' => filled($row['akses_portal_wali'] ?? null)
+                    && $this->parseBooleanFlag($row['akses_portal_wali'], false),
             ];
 
             if ($data['nis'] === '' && $data['nama_lengkap'] === '') {
@@ -58,12 +83,14 @@ class StudentsImport implements ToCollection, WithHeadingRow
                 'nisn' => ['nullable', 'string', 'max:30', 'unique:students,nisn'],
                 'nama_lengkap' => ['required', 'string', 'max:255'],
                 'jenis_kelamin' => ['required', 'in:L,P'],
+                'email_wali' => ['nullable', 'email', 'max:255'],
             ], [
                 'nis.required' => 'NIS wajib diisi.',
                 'nis.unique' => "NIS {$data['nis']} sudah terdaftar.",
                 'nisn.unique' => "NISN {$data['nisn']} sudah terdaftar.",
                 'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
                 'jenis_kelamin.in' => 'Jenis kelamin harus L atau P.',
+                'email_wali.email' => 'Format email wali tidak valid.',
             ]);
 
             if ($validator->fails()) {
@@ -97,9 +124,109 @@ class StudentsImport implements ToCollection, WithHeadingRow
                     }
                 }
 
+                if ($data['nama_orang_tua']) {
+                    $this->attachOrCreateGuardian($student, $data);
+                }
+
                 $this->importedCount++;
             });
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function attachOrCreateGuardian(Student $student, array $data): void
+    {
+        $parent = null;
+
+        if ($data['email_wali']) {
+            $parent = ParentProfile::query()
+                ->where('email', $data['email_wali'])
+                ->first();
+        }
+
+        if (! $parent && $data['no_hp_wali']) {
+            $parent = ParentProfile::query()
+                ->where('name', $data['nama_orang_tua'])
+                ->where('phone', $data['no_hp_wali'])
+                ->first();
+        }
+
+        if (! $parent) {
+            $parent = ParentProfile::query()->create([
+                'name' => $data['nama_orang_tua'],
+                'phone' => $data['no_hp_wali'] ?: ($data['telepon'] ?: '-'),
+                'email' => $data['email_wali'],
+                'address' => $data['alamat_wali'] ?: $data['alamat'],
+                'occupation' => $data['pekerjaan_wali'],
+                'is_active' => true,
+            ]);
+
+            $this->parentsCreatedCount++;
+        }
+
+        if ($data['create_portal_requested'] && $data['email_wali'] && $parent->user_id === null) {
+            $user = User::query()->where('email', $data['email_wali'])->first();
+
+            if (! $user) {
+                $user = User::query()->create([
+                    'name' => $parent->name,
+                    'email' => $data['email_wali'],
+                    'phone' => $parent->phone !== '-' ? $parent->phone : null,
+                    'password' => Hash::make($data['password_portal'] ?: 'WaliSimak#2026'),
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]);
+                $user->assignRole(UserRole::OrangTua->value);
+                $this->portalAccountsCreatedCount++;
+            }
+
+            if ($user->hasRole(UserRole::OrangTua->value)) {
+                $parent->forceFill(['user_id' => $user->getKey()])->save();
+            }
+        }
+
+        $relationship = $this->resolveRelationship((string) $data['hubungan_wali']);
+
+        $parent->students()->syncWithoutDetaching([
+            $student->getKey() => [
+                'relationship' => $relationship->value,
+                'is_primary' => true,
+                'can_access_portal' => (bool) $data['akses_portal_wali'],
+            ],
+        ]);
+
+        $this->parentsLinkedCount++;
+    }
+
+    private function resolveRelationship(string $raw): GuardianRelationship
+    {
+        return match ($raw) {
+            'ayah', 'bapak' => GuardianRelationship::Father,
+            'ibu', 'mama', 'bunda' => GuardianRelationship::Mother,
+            'keluarga', 'saudara', 'paman', 'bibi', 'kakek', 'nenek' => GuardianRelationship::Relative,
+            default => GuardianRelationship::Guardian,
+        };
+    }
+
+    private function parseBooleanFlag(mixed $value, bool $default): bool
+    {
+        if (blank($value)) {
+            return $default;
+        }
+
+        $normalized = strtolower(trim((string) $value));
+
+        if (in_array($normalized, ['ya', 'yes', 'y', '1', 'true', 'aktif'], true)) {
+            return true;
+        }
+
+        if (in_array($normalized, ['tidak', 'no', 'n', '0', 'false', 'nonaktif'], true)) {
+            return false;
+        }
+
+        return $default;
     }
 
     private function parseDate(mixed $value): ?string

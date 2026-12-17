@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\PaymentFrequency;
 use App\Filament\Resources\PaymentRuleResource\Pages;
+use App\Filament\Support\BillingGuideCard;
 use App\Models\AcademicYear;
 use App\Models\PaymentRule;
 use App\Support\Formatters;
@@ -47,6 +48,8 @@ class PaymentRuleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            BillingGuideCard::make('rules')
+                ->visibleOn('create'),
             Section::make('Aturan & Nominal Tarif')
                 ->description('Perubahan tarif tidak akan mengubah tagihan historis yang sudah diterbitkan.')
                 ->columns(2)

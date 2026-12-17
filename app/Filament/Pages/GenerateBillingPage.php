@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\StudentStatus;
+use App\Filament\Support\BillingGuideCard;
 use App\Models\AcademicYear;
 use App\Models\Invoice;
 use App\Models\PaymentType;
@@ -67,6 +68,7 @@ class GenerateBillingPage extends Page
         return $schema
             ->statePath('data')
             ->components([
+                BillingGuideCard::make('generate'),
                 Section::make('Parameter Generate Tagihan')
                     ->description('Sistem otomatis menggunakan tarif berlaku serta mencegah duplikasi tagihan pada periode dan jenis kewajiban yang sama.')
                     ->columns(2)

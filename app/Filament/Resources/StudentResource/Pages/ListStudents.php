@@ -37,6 +37,7 @@ class ListStudents extends ListRecords
                 ->label('Import Excel')
                 ->icon(Lucide::Upload)
                 ->color('info')
+                ->modalDescription('Gunakan Template Excel terbaru untuk mengimpor Data Siswa sekaligus membuat Data Orang Tua/Wali dan akun Portal Orang Tua (sandi default: WaliSimak#2026 jika password_portal dikosongkan).')
                 ->visible(fn (): bool => auth()->user()?->can('create', Student::class) ?? false)
                 ->schema([
                     Select::make('academic_year_id')
@@ -65,9 +66,13 @@ class ListStudents extends ListRecords
                     Excel::import($import, $path);
                     Storage::disk('local')->delete($data['file']);
 
+                    $guardianSummary = $import->parentsLinkedCount > 0
+                        ? " | Wali dibuat: {$import->parentsCreatedCount}, terhubung: {$import->parentsLinkedCount}, akun portal baru: {$import->portalAccountsCreatedCount}."
+                        : '';
+
                     if ($import->errors !== []) {
                         Notification::make()
-                            ->title("Import selesai: {$import->importedCount} siswa masuk, ".count($import->errors).' baris dilewati')
+                            ->title("Import selesai: {$import->importedCount} siswa masuk, ".count($import->errors).' baris dilewati'.$guardianSummary)
                             ->body(implode("\n", array_slice($import->errors, 0, 5)))
                             ->warning()
                             ->send();
@@ -77,6 +82,7 @@ class ListStudents extends ListRecords
 
                     Notification::make()
                         ->title("{$import->importedCount} data siswa berhasil diimpor")
+                        ->body($guardianSummary !== '' ? ltrim($guardianSummary, ' |') : null)
                         ->success()
                         ->send();
                 }),
