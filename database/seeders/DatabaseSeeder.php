@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             InitialSetupSeeder::class,
             PaymentDefaultSeeder::class,
+            FinanceDefaultSeeder::class,
         ]);
     }
 }

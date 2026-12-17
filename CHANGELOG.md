@@ -3,11 +3,17 @@
 Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
 ## [Unreleased]
-### Fixed
-- Rebuild bundle aset Vite + Tailwind CSS 4 (`npm run build`) agar seluruh utilitas tampilan halaman beranda dan portal termuat sempurna, serta perbaikan header responsif mobile (`375px`) tanpa horizontal overflow.
-- Perbaikan `SchoolSetting::current()` untuk menyimpan array atribut di cache (mengatasi `__PHP_Incomplete_Class` saat `serializable_classes => false` aktif pada Laravel 13 database cache).
-- Penetapan tema terang default (`ThemeMode::Light`) pada `AdminPanelProvider` agar konsisten dengan palet warna `#F8FAFC` / `#FFFFFF` / `#17365D`.
-- Penambahan `@livewireStyles`, `@livewireScripts`, `[x-cloak]`, dan font lokal `Inter` pada layout portal & beranda.
+
+## [0.6.0-phase5] - 2026-12-17
+### Added
+- **Phase 5 — Payment System (Transaksi, Cicilan, Kuitansi, Void & Refund)**:
+  - Migrasi dan model transaksi pembayaran & kas dasar: `cash_accounts`, `payment_methods`, `payments`, `payment_allocations`, `payment_refunds`, dan `cash_transactions`.
+  - Enum domain: `CashAccountType`, `CashDirection`, `CashSourceType`, `PaymentStatus`, dan `RefundStatus`.
+  - Layanan `PaymentService` (`DB::transaction()`, `lockForUpdate()`, `idempotency_key`, penomoran aman `TRX-YYYYMMDD-XXXX`, pembayaran lunas/sebagian/cicilan/multi-tagihan, void dengan alasan wajib & jurnal pembalik), `CashService` (kas masuk otomatis tanpa pencatatan ganda), dan `RefundService` (pengembalian dana dengan koreksi alokasi & kas).
+  - Halaman dan Resource Filament 5: **Transaksi Pembayaran** (`PaymentTransactionPage`), **Riwayat Pembayaran** (`PaymentResource`), **Cicilan Siswa** (`InstallmentsPage`), **Pembatalan & Koreksi Transaksi** (`PaymentVoidPage`), **Pengembalian Dana** (`PaymentRefundResource`), dan **Metode Pembayaran** (`PaymentMethodResource`).
+  - Kuitansi pembayaran siap cetak (`ReceiptController`, `receipts/print.blade.php`) dan unduh PDF (`pdf/receipt.blade.php` via DomPDF) lengkap dengan penghitung cetak ulang dan pencatatan audit log.
+  - Seeder default `FinanceDefaultSeeder` (Kas Tunai, Rekening Bank Madrasah, metode Tunai, Transfer Bank, QRIS manual) dan pembaruan `FoundationStatsWidget`.
+  - Suite pengujian Phase 5 (`Phase5PaymentSystemTest` — seluruh 10 skenario uji pembayaran Bagian V lulus; total 42 test, 217 assertions).
 
 ## [0.5.0-phase4] - 2026-12-17
 ### Added

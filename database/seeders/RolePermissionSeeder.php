@@ -39,6 +39,11 @@ class RolePermissionSeeder extends Seeder
 
             // Phase 4 — Billing / Tagihan
             'ViewAny:Invoice', 'View:Invoice', 'Create:Invoice', 'Update:Invoice', 'Delete:Invoice',
+
+            // Phase 5 — Transaksi Pembayaran, Void, Refund & Metode
+            'ViewAny:Payment', 'View:Payment', 'Create:Payment', 'Void:Payment',
+            'ViewAny:PaymentRefund', 'View:PaymentRefund', 'Create:PaymentRefund',
+            'ViewAny:PaymentMethod', 'View:PaymentMethod', 'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod',
         ];
 
         foreach ($permissions as $permission) {
@@ -61,6 +66,9 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:Discount', 'View:Discount',
             'ViewAny:StudentPaymentExemption', 'View:StudentPaymentExemption',
             'ViewAny:Invoice', 'View:Invoice',
+            'ViewAny:Payment', 'View:Payment',
+            'ViewAny:PaymentRefund', 'View:PaymentRefund',
+            'ViewAny:PaymentMethod', 'View:PaymentMethod',
         ];
 
         $bendaharaConfigPermissions = [
@@ -72,6 +80,14 @@ class RolePermissionSeeder extends Seeder
             'Create:Discount', 'Update:Discount', 'Delete:Discount', 'Restore:Discount',
             'Create:StudentPaymentExemption', 'Update:StudentPaymentExemption', 'Delete:StudentPaymentExemption',
             'Create:Invoice', 'Update:Invoice', 'Delete:Invoice',
+            'Create:Payment', 'Void:Payment',
+            'Create:PaymentRefund',
+            'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod',
+        ];
+
+        $petugasPermissions = [
+            ...$readOnlyMasterAndConfig,
+            'Create:Payment',
         ];
 
         foreach (UserRole::cases() as $roleEnum) {
@@ -83,7 +99,7 @@ class RolePermissionSeeder extends Seeder
             match ($roleEnum) {
                 UserRole::SuperAdmin => $role->syncPermissions($permissions),
                 UserRole::Bendahara => $role->syncPermissions($bendaharaConfigPermissions),
-                UserRole::PetugasPembayaran,
+                UserRole::PetugasPembayaran => $role->syncPermissions($petugasPermissions),
                 UserRole::KepalaMadrasah => $role->syncPermissions($readOnlyMasterAndConfig),
                 UserRole::OrangTua => $role->syncPermissions([]),
             };

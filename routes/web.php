@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalDashboardController;
+use App\Http\Controllers\ReceiptController;
 use App\Models\SchoolSetting;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -31,4 +32,9 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
         Route::get('/', [PortalDashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
+});
+
+Route::middleware(['auth', 'active'])->prefix('payments')->name('payments.')->group(function (): void {
+    Route::get('/{payment}/receipt', [ReceiptController::class, 'show'])->name('receipt.show');
+    Route::get('/{payment}/receipt/pdf', [ReceiptController::class, 'downloadPdf'])->name('receipt.pdf');
 });

@@ -88,6 +88,11 @@ class Invoice extends Model
         return $this->hasMany(InvoiceAdjustment::class);
     }
 
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(PaymentAllocation::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

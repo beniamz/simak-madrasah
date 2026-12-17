@@ -2,13 +2,12 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\PaymentStatus;
 use App\Enums\StudentStatus;
-use App\Models\AcademicYear;
 use App\Models\Invoice;
-use App\Models\ParentProfile;
-use App\Models\SchoolClass;
-use App\Models\SchoolSetting;
+use App\Models\Payment;
 use App\Models\Student;
+use App\Services\CashService;
 use App\Support\Formatters;
 use Filafly\Icons\Lucide\Enums\Lucide;
 use Filament\Widgets\StatsOverviewWidget;
@@ -20,7 +19,7 @@ class FoundationStatsWidget extends StatsOverviewWidget
 
     protected function getHeading(): ?string
     {
-        return 'Ringkasan Utama Madrasah';
+        return 'Ringkasan Keuangan & Administrasi Madrasah';
     }
 
     protected function getDescription(): ?string
@@ -31,18 +30,32 @@ class FoundationStatsWidget extends StatsOverviewWidget
     protected function getStats(): array
     {
         $activeStudents = Student::query()->where('status', StudentStatus::Active->value)->count();
-        $totalStudents = Student::query()->count();
-        $activeClasses = SchoolClass::query()->where('is_active', true)->count();
-        $parentsCount = ParentProfile::query()->where('is_active', true)->count();
-        $activeYear = AcademicYear::active();
+        $todayTransactions = Payment::query()
+            ->where('status', '!=', PaymentStatus::Voided->value)
+            ->whereDate('payment_date', today())
+            ->count();
+        $todayIncome = (float) Payment::query()
+            ->where('status', '!=', PaymentStatus::Voided->value)
+            ->whereDate('payment_date', today())
+            ->sum('total_amount');
+        $monthIncome = (float) Payment::query()
+            ->where('status', '!=', PaymentStatus::Voided->value)
+            ->whereYear('payment_date', now()->year)
+            ->whereMonth('payment_date', now()->month)
+            ->sum('total_amount');
         $totalArrears = (float) Invoice::query()->unsettled()->sum('remaining_amount');
         $arrearsCount = Invoice::query()->unsettled()->count();
-        $schoolSetting = SchoolSetting::current();
+        $cashBalance = (float) app(CashService::class)->getTotalCashBalance();
 
         return [
             Stat::make('Total Siswa Aktif', (string) $activeStudents)
-                ->description("Dari {$totalStudents} siswa • {$activeClasses} kelas • {$parentsCount} wali")
+                ->description("{$todayTransactions} transaksi hari ini")
                 ->descriptionIcon(Lucide::GraduationCap)
+                ->color('primary'),
+
+            Stat::make('Pemasukan Hari Ini', Formatters::rupiah($todayIncome))
+                ->description('Bulan ini: '.Formatters::rupiah($monthIncome))
+                ->descriptionIcon(Lucide::TrendingUp)
                 ->color('success'),
 
             Stat::make('Total Tunggakan Aktif', Formatters::rupiah($totalArrears))
@@ -50,10 +63,10 @@ class FoundationStatsWidget extends StatsOverviewWidget
                 ->descriptionIcon(Lucide::AlertCircle)
                 ->color($totalArrears > 0 ? 'danger' : 'success'),
 
-            Stat::make('Tahun Ajaran Aktif', $activeYear?->name ?? 'Belum Diatur')
-                ->description($schoolSetting?->school_name ?: 'SIMAK MADRASAH')
-                ->descriptionIcon(Lucide::CalendarRange)
-                ->color($activeYear ? 'primary' : 'warning'),
+            Stat::make('Saldo Kas Keseluruhan', Formatters::rupiah($cashBalance))
+                ->description('Total saldo kas tunai & rekening bank')
+                ->descriptionIcon(Lucide::Wallet)
+                ->color('info'),
         ];
     }
 }
