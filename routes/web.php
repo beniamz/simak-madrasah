@@ -2,7 +2,12 @@
 
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Portal\PortalAuthController;
+use App\Http\Controllers\Portal\PortalChildController;
 use App\Http\Controllers\Portal\PortalDashboardController;
+use App\Http\Controllers\Portal\PortalInvoiceController;
+use App\Http\Controllers\Portal\PortalNotificationController;
+use App\Http\Controllers\Portal\PortalPaymentController;
+use App\Http\Controllers\Portal\PortalProfileController;
 use App\Http\Controllers\ReceiptController;
 use App\Models\SchoolSetting;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +36,19 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
 
     Route::middleware(['auth', 'active', 'guardian'])->group(function (): void {
         Route::get('/', [PortalDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/children', [PortalChildController::class, 'index'])->name('children.index');
+        Route::get('/invoices', [PortalInvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{invoice}', [PortalInvoiceController::class, 'show'])->name('invoices.show');
+        Route::get('/payments', [PortalPaymentController::class, 'index'])->name('payments.index');
+        Route::get('/payments/{payment}', [PortalPaymentController::class, 'show'])->name('payments.show');
+        Route::get('/payments/{payment}/receipt', [ReceiptController::class, 'show'])->name('payments.receipt');
+        Route::get('/payments/{payment}/receipt/pdf', [ReceiptController::class, 'downloadPdf'])->name('payments.receipt.pdf');
+        Route::get('/notifications', [PortalNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/{id}/read', [PortalNotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [PortalNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+        Route::get('/profile', [PortalProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [PortalProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [PortalProfileController::class, 'updatePassword'])->name('profile.password');
         Route::post('/logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });

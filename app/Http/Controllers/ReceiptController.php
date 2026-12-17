@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\Payment;
 use App\Models\SchoolSetting;
 use App\Services\AuditLogService;
@@ -20,15 +21,18 @@ class ReceiptController extends Controller
     {
         Gate::authorize('view', $payment);
 
+        $user = Auth::user();
+        $isStaff = $user !== null && $user->hasAnyRole(UserRole::adminRoleNames());
+
         $payment->load(['student.activeEnrollment.schoolClass', 'academicYear', 'paymentMethod', 'cashAccount', 'allocations.invoice', 'receiver']);
 
-        if ($request->boolean('reprint')) {
+        if ($isStaff && $request->boolean('reprint')) {
             $payment->increment('receipt_printed_count');
             $this->auditLogService->log(
                 action: 'receipt_reprinted',
                 description: "Mencetak ulang kuitansi {$payment->transaction_number}",
                 auditable: $payment,
-                actor: Auth::user(),
+                actor: $user,
             );
         }
 
@@ -36,6 +40,7 @@ class ReceiptController extends Controller
             'payment' => $payment,
             'school' => SchoolSetting::current(),
             'isReprint' => $payment->receipt_printed_count > 0,
+            'isPortalView' => ! $isStaff,
         ]);
     }
 
@@ -43,8 +48,14 @@ class ReceiptController extends Controller
     {
         Gate::authorize('view', $payment);
 
+        $user = Auth::user();
+        $isStaff = $user !== null && $user->hasAnyRole(UserRole::adminRoleNames());
+
         $payment->load(['student.activeEnrollment.schoolClass', 'academicYear', 'paymentMethod', 'cashAccount', 'allocations.invoice', 'receiver']);
-        $payment->increment('receipt_printed_count');
+
+        if ($isStaff) {
+            $payment->increment('receipt_printed_count');
+        }
 
         $school = SchoolSetting::current();
         $logoBase64 = $this->resolveLogoBase64($school);
@@ -53,7 +64,7 @@ class ReceiptController extends Controller
             action: 'receipt_pdf_downloaded',
             description: "Mengunduh PDF kuitansi {$payment->transaction_number}",
             auditable: $payment,
-            actor: Auth::user(),
+            actor: $user,
         );
 
         $pdf = Pdf::loadView('pdf.receipt', [

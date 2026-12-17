@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\UserRole;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\ParentPortalService;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class PaymentPolicy
@@ -19,8 +20,11 @@ class PaymentPolicy
 
     public function view(User $authUser, Payment $payment): bool
     {
-        return $authUser->can('View:Payment')
-            || $authUser->hasAnyRole(UserRole::adminRoleNames());
+        if ($authUser->can('View:Payment') || $authUser->hasAnyRole(UserRole::adminRoleNames())) {
+            return true;
+        }
+
+        return app(ParentPortalService::class)->canAccessStudent($authUser, (int) $payment->student_id);
     }
 
     public function create(User $authUser): bool

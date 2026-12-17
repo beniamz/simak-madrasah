@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\UserRole;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ParentPortalService;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class StudentPolicy
@@ -19,8 +20,11 @@ class StudentPolicy
 
     public function view(User $authUser, Student $student): bool
     {
-        return $authUser->can('View:Student')
-            || $authUser->hasAnyRole(UserRole::adminRoleNames());
+        if ($authUser->can('View:Student') || $authUser->hasAnyRole(UserRole::adminRoleNames())) {
+            return true;
+        }
+
+        return app(ParentPortalService::class)->canAccessStudent($authUser, (int) $student->getKey());
     }
 
     public function create(User $authUser): bool

@@ -15,9 +15,11 @@ use App\Models\PaymentMethod;
 use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Notifications\PaymentRecordedNotification;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 
 class PaymentService
@@ -283,7 +285,16 @@ class PaymentService
                 actor: $resolvedActor,
             );
 
-            return $payment->fresh(['student', 'paymentMethod', 'cashAccount', 'allocations.invoice', 'receiver']);
+            $freshPayment = $payment->fresh(['student', 'paymentMethod', 'cashAccount', 'allocations.invoice', 'receiver']);
+
+            if ((bool) SystemSetting::getValue('notification', 'notify_parent_on_payment', true)) {
+                $guardians = app(ParentPortalService::class)->getNotifiableGuardianUsers($student);
+                if ($guardians->isNotEmpty()) {
+                    Notification::send($guardians, new PaymentRecordedNotification($freshPayment));
+                }
+            }
+
+            return $freshPayment;
         });
     }
 

@@ -12,9 +12,11 @@ use App\Models\PaymentType;
 use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Notifications\InvoiceIssuedNotification;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
 
 class InvoiceService
@@ -167,6 +169,13 @@ class InvoiceService
                 newValues: $invoice->only(['invoice_number', 'student_id', 'total_amount', 'due_date', 'status']),
                 actor: $resolvedActor,
             );
+
+            if ((bool) SystemSetting::getValue('notification', 'notify_parent_on_invoice', true)) {
+                $guardians = app(ParentPortalService::class)->getNotifiableGuardianUsers($student);
+                if ($guardians->isNotEmpty()) {
+                    Notification::send($guardians, new InvoiceIssuedNotification($invoice->loadMissing('student')));
+                }
+            }
 
             return $invoice;
         });

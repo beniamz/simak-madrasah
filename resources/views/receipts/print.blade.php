@@ -16,17 +16,25 @@
 </head>
 <body class="min-h-screen bg-[#F8FAFC] p-4 text-[#1E293B] sm:p-8">
     <div class="no-print mx-auto mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-2">
-        <a href="{{ url('/admin/payments/'.$payment->id) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-slate-50">
-            &larr; Kembali ke Detail Transaksi
-        </a>
+        @if (! empty($isPortalView))
+            <a href="{{ route('portal.payments.show', $payment) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-slate-50">
+                &larr; Kembali ke Portal Orang Tua
+            </a>
+        @else
+            <a href="{{ url('/admin/payments/'.$payment->id) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-slate-50">
+                &larr; Kembali ke Detail Transaksi
+            </a>
+        @endif
         <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 rounded-lg bg-[#17365D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#102846]">
                 Cetak Kuitansi
             </button>
-            <a href="{{ route('payments.receipt.show', ['payment' => $payment, 'reprint' => 1]) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-slate-50">
-                Cetak Ulang (Tercatat)
-            </a>
-            <a href="{{ route('payments.receipt.pdf', $payment) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            @if (empty($isPortalView))
+                <a href="{{ route('payments.receipt.show', ['payment' => $payment, 'reprint' => 1]) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:bg-slate-50">
+                    Cetak Ulang (Tercatat)
+                </a>
+            @endif
+            <a href="{{ ! empty($isPortalView) ? route('portal.payments.receipt.pdf', $payment) : route('payments.receipt.pdf', $payment) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
                 Unduh PDF
             </a>
         </div>

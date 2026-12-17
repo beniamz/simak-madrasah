@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.8.0-phase7] - 2026-12-17
+### Added
+- **Phase 7 — Parent Portal (Portal Orang Tua / Wali)**:
+  - Layanan terpusat [ParentPortalService.php](file:///d:/laragon/www/simak-madrasah/app/Services/ParentPortalService.php) untuk cakupan data terisolasi (`parent_student` dengan `can_access_portal = true`), agregasi multi-anak, filter tagihan & histori pembayaran, dan pembaruan profil/kata sandi mandiri.
+  - Perluasan Policy (`StudentPolicy`, `InvoicePolicy`, `PaymentPolicy`) serta pembaruan `ReceiptController` agar orang tua dapat melihat, mencetak, dan mengunduh PDF kuitansi **hanya** untuk anak yang terhubung tanpa memodifikasi transaksi.
+  - Notifikasi database otomatis: [InvoiceIssuedNotification.php](file:///d:/laragon/www/simak-madrasah/app/Notifications/InvoiceIssuedNotification.php) dan [PaymentRecordedNotification.php](file:///d:/laragon/www/simak-madrasah/app/Notifications/PaymentRecordedNotification.php) yang terpicu dari `InvoiceService` dan `PaymentService` sesuai konfigurasi `SystemSetting`.
+  - Seluruh halaman Portal Orang Tua responsif (desktop sidebar, tablet/mobile drawer, serta kartu seluler): **Dashboard** (`/portal`), **Data Anak** (`/portal/children`), **Daftar & Detail Tagihan** (`/portal/invoices`, `/portal/invoices/{invoice}`), **Histori & Detail Pembayaran** (`/portal/payments`, `/portal/payments/{payment}`), **Cetak & Unduh PDF Kuitansi**, **Notifikasi** (`/portal/notifications`), serta **Profil & Ubah Kata Sandi** (`/portal/profile`).
+  - Suite pengujian Phase 7 (`Phase7ParentPortalTest` — seluruh skenario multi-anak, multi-wali, notifikasi, pembaruan profil/sandi, dan perlindungan IDOR; total 51 test, 317 assertions lulus).
+
 ## [0.7.0-phase6] - 2026-12-17
 ### Added
 - **Phase 6 — Financial Management (Kas, Pengeluaran, Buku Kas & Rekonsiliasi)**:
