@@ -6,10 +6,12 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 ### Changed
 - **Pembaruan Template & Import Excel Siswa (Auto-Create Data Orang Tua/Wali)**:
   - Menambahkan kolom data wali & akses portal (`nama_orang_tua`, `hubungan_wali`, `no_hp_wali`, `email_wali`, `alamat_wali`, `pekerjaan_wali`, `akses_portal_wali`, `password_portal`) pada [StudentsTemplateExport.php](file:///d:/laragon/www/simak-madrasah/app/Exports/StudentsTemplateExport.php) dan panduan impor pada [ListStudents.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Resources/StudentResource/Pages/ListStudents.php).
-  - Memperbarui [StudentsImport.php](file:///d:/laragon/www/simak-madrasah/app/Imports/StudentsImport.php) agar otomatis membuat/menautkan entri **Data Orang Tua/Wali** (`ParentProfile` + pivot `parent_student`), menggabungkan wali yang sama bagi kakak-beradik (*deduplication* via `email_wali` / nama+HP), serta opsional membuat akun login Portal Orang Tua (`orang_tua`).
+  - Memperbarui [StudentsImport.php](file:///d:/laragon/www/simak-madrasah/app/Imports/StudentsImport.php) agar otomatis membuat/menautkan entri **Data Orang Tua/Wali** (`ParentProfile` + pivot `parent_student`) sekaligus akun **Data Pengguna** ber-role `orang_tua` setiap kali `email_wali` diisi (dengan `username` unik otomatis dan sandi bawaan `WaliSimak#2026`), serta menggabungkan keluarga multi-anak tanpa menduplikasi akun maupun menimpa sandi yang sudah diubah wali.
+- **Pengingat Ganti Kata Sandi Bawaan di Portal Orang Tua**:
+  - Menambahkan banner peringatan pada [PortalDashboardController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/Portal/PortalDashboardController.php) dan [dashboard.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/portal/dashboard.blade.php) selama akun wali masih menggunakan `WaliSimak#2026`.
 - **Card Info Panduan Menu Penagihan ([BillingGuideCard.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Support/BillingGuideCard.php))**:
   - Menambahkan kartu info interaktif berbasis Filament `Callout` pada form pembuatan/generate menu **Pengaturan Tarif**, **Jadwal Pembayaran**, **Generate Tagihan**, dan **Daftar Tagihan** agar **Super Admin**, **Bendahara**, dan **Petugas** langsung memahami fungsi dan urutan alur kerja penagihan.
-- Pengujian tambahan pada [RevisionGuardianImportAndGuidesTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/RevisionGuardianImportAndGuidesTest.php) (total 59 test, 463 assertions lulus).
+- Pengujian tambahan pada [RevisionGuardianImportAndGuidesTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/RevisionGuardianImportAndGuidesTest.php) (total 60 test, 482 assertions lulus).
 
 ## [1.0.0] - 2026-12-17
 ### Added

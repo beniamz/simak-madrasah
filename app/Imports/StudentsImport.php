@@ -17,12 +17,15 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class StudentsImport implements ToCollection, WithHeadingRow
 {
+    public const DEFAULT_PORTAL_PASSWORD = 'WaliSimak#2026';
+
     public int $importedCount = 0;
 
     public int $parentsCreatedCount = 0;
@@ -47,6 +50,9 @@ class StudentsImport implements ToCollection, WithHeadingRow
 
         foreach ($rows as $index => $row) {
             $rowNumber = $index + 2;
+            $emailWali = filled($row['email_wali'] ?? null) ? strtolower(trim((string) $row['email_wali'])) : null;
+            $portalFlag = $this->parseBooleanFlag($row['akses_portal_wali'] ?? null, true);
+
             $data = [
                 'nis' => trim((string) ($row['nis'] ?? '')),
                 'nisn' => filled($row['nisn'] ?? null) ? trim((string) $row['nisn']) : null,
@@ -65,13 +71,12 @@ class StudentsImport implements ToCollection, WithHeadingRow
                 'no_hp_wali' => filled($row['no_hp_wali'] ?? ($row['telepon_wali'] ?? null))
                     ? trim((string) ($row['no_hp_wali'] ?? $row['telepon_wali']))
                     : null,
-                'email_wali' => filled($row['email_wali'] ?? null) ? strtolower(trim((string) $row['email_wali'])) : null,
+                'email_wali' => $emailWali,
                 'alamat_wali' => filled($row['alamat_wali'] ?? null) ? trim((string) $row['alamat_wali']) : null,
                 'pekerjaan_wali' => filled($row['pekerjaan_wali'] ?? null) ? trim((string) $row['pekerjaan_wali']) : null,
-                'akses_portal_wali' => $this->parseBooleanFlag($row['akses_portal_wali'] ?? null, true),
+                'akses_portal_wali' => $portalFlag,
                 'password_portal' => filled($row['password_portal'] ?? null) ? trim((string) $row['password_portal']) : null,
-                'create_portal_requested' => filled($row['akses_portal_wali'] ?? null)
-                    && $this->parseBooleanFlag($row['akses_portal_wali'], false),
+                'create_portal_requested' => $emailWali !== null && $portalFlag,
             ];
 
             if ($data['nis'] === '' && $data['nama_lengkap'] === '') {
@@ -124,7 +129,7 @@ class StudentsImport implements ToCollection, WithHeadingRow
                     }
                 }
 
-                if ($data['nama_orang_tua']) {
+                if ($data['nama_orang_tua'] || $data['email_wali']) {
                     $this->attachOrCreateGuardian($student, $data);
                 }
 
@@ -144,9 +149,15 @@ class StudentsImport implements ToCollection, WithHeadingRow
             $parent = ParentProfile::query()
                 ->where('email', $data['email_wali'])
                 ->first();
+
+            if (! $parent) {
+                $parent = User::query()
+                    ->where('email', $data['email_wali'])
+                    ->first()?->parentProfile;
+            }
         }
 
-        if (! $parent && $data['no_hp_wali']) {
+        if (! $parent && $data['nama_orang_tua'] && $data['no_hp_wali']) {
             $parent = ParentProfile::query()
                 ->where('name', $data['nama_orang_tua'])
                 ->where('phone', $data['no_hp_wali'])
@@ -154,8 +165,9 @@ class StudentsImport implements ToCollection, WithHeadingRow
         }
 
         if (! $parent) {
+            $guardianName = $data['nama_orang_tua'] ?: ('Wali '.$data['nama_lengkap']);
             $parent = ParentProfile::query()->create([
-                'name' => $data['nama_orang_tua'],
+                'name' => $guardianName,
                 'phone' => $data['no_hp_wali'] ?: ($data['telepon'] ?: '-'),
                 'email' => $data['email_wali'],
                 'address' => $data['alamat_wali'] ?: $data['alamat'],
@@ -164,6 +176,8 @@ class StudentsImport implements ToCollection, WithHeadingRow
             ]);
 
             $this->parentsCreatedCount++;
+        } elseif ($data['email_wali'] && ! $parent->email) {
+            $parent->forceFill(['email' => $data['email_wali']])->save();
         }
 
         if ($data['create_portal_requested'] && $data['email_wali'] && $parent->user_id === null) {
@@ -172,9 +186,10 @@ class StudentsImport implements ToCollection, WithHeadingRow
             if (! $user) {
                 $user = User::query()->create([
                     'name' => $parent->name,
+                    'username' => $this->generateUniqueUsername((string) $data['email_wali']),
                     'email' => $data['email_wali'],
                     'phone' => $parent->phone !== '-' ? $parent->phone : null,
-                    'password' => Hash::make($data['password_portal'] ?: 'WaliSimak#2026'),
+                    'password' => Hash::make($data['password_portal'] ?: self::DEFAULT_PORTAL_PASSWORD),
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ]);
@@ -182,22 +197,48 @@ class StudentsImport implements ToCollection, WithHeadingRow
                 $this->portalAccountsCreatedCount++;
             }
 
-            if ($user->hasRole(UserRole::OrangTua->value)) {
+            if ($user->hasRole(UserRole::OrangTua->value) && ! $user->hasAnyRole(UserRole::adminRoleNames())) {
                 $parent->forceFill(['user_id' => $user->getKey()])->save();
             }
         }
 
         $relationship = $this->resolveRelationship((string) $data['hubungan_wali']);
+        $hasPrimaryAlready = $student->parents()->wherePivot('is_primary', true)->exists();
 
         $parent->students()->syncWithoutDetaching([
             $student->getKey() => [
                 'relationship' => $relationship->value,
-                'is_primary' => true,
+                'is_primary' => ! $hasPrimaryAlready,
                 'can_access_portal' => (bool) $data['akses_portal_wali'],
             ],
         ]);
 
         $this->parentsLinkedCount++;
+    }
+
+    private function generateUniqueUsername(string $email): string
+    {
+        $localPart = Str::before($email, '@');
+        $base = Str::of($localPart)
+            ->lower()
+            ->replaceMatches('/[^a-z0-9._]/', '_')
+            ->trim('._')
+            ->limit(80, '')
+            ->toString();
+
+        if ($base === '') {
+            $base = 'wali';
+        }
+
+        $candidate = $base;
+        $counter = 2;
+
+        while (User::withTrashed()->where('username', $candidate)->exists()) {
+            $candidate = "{$base}_{$counter}";
+            $counter++;
+        }
+
+        return $candidate;
     }
 
     private function resolveRelationship(string $raw): GuardianRelationship

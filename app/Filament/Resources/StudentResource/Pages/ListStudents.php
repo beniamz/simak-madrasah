@@ -37,7 +37,7 @@ class ListStudents extends ListRecords
                 ->label('Import Excel')
                 ->icon(Lucide::Upload)
                 ->color('info')
-                ->modalDescription('Gunakan Template Excel terbaru untuk mengimpor Data Siswa sekaligus membuat Data Orang Tua/Wali dan akun Portal Orang Tua (sandi default: WaliSimak#2026 jika password_portal dikosongkan).')
+                ->modalDescription('Setiap baris siswa dengan kolom email_wali terisi otomatis membuat Data Orang Tua/Wali dan akun Data Pengguna (role: Orang Tua/Wali, sandi default: WaliSimak#2026). Untuk keluarga multi-anak dengan email_wali sama, sistem otomatis menautkan anak-anak ke 1 akun wali yang sama.')
                 ->visible(fn (): bool => auth()->user()?->can('create', Student::class) ?? false)
                 ->schema([
                     Select::make('academic_year_id')

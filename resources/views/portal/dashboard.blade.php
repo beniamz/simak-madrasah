@@ -5,6 +5,23 @@
 
 @section('content')
 <div class="space-y-6">
+    @if (! empty($usingDefaultPassword))
+        <div class="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-[#1E293B] shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-start gap-3">
+                <x-lucide-shield-alert class="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" />
+                <div>
+                    <p class="font-bold text-[#17365D]">Anda Masih Menggunakan Kata Sandi Bawaan</p>
+                    <p class="mt-0.5 text-xs text-[#64748B]">
+                        Demi keamanan data administrasi dan keuangan putra/putri Anda, segera perbarui kata sandi awal Anda.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('portal.profile.edit') }}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#17365D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#102846]">
+                Perbarui Kata Sandi
+            </a>
+        </div>
+    @endif
+
     {{-- Greeting Banner & Child Switcher --}}
     <div class="rounded-2xl bg-gradient-to-r from-[#17365D] to-[#2563EB] p-5 text-white shadow-sm sm:p-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

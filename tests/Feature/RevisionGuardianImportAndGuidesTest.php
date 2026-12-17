@@ -89,8 +89,94 @@ class RevisionGuardianImportAndGuidesTest extends TestCase
 
         $portalUser = User::query()->where('email', 'yusuf.wali@example.id')->firstOrFail();
         $this->assertTrue($portalUser->hasRole(UserRole::OrangTua->value));
+        $this->assertSame('yusuf.wali', $portalUser->username);
         $this->assertTrue(Hash::check('Rahasia123', $portalUser->password));
         $this->assertSame($portalUser->id, $parent->user_id);
+    }
+
+    public function test_multi_student_import_uses_default_password_without_resetting_changed_password_on_later_siblings(): void
+    {
+        $headings = (new StudentsTemplateExport)->headings();
+        $year = AcademicYear::factory()->active()->create(['name' => '2026/2027']);
+        SchoolClass::factory()->create(['code' => 'VII-A', 'name' => 'Kelas VII-A', 'level' => 7]);
+
+        // Batch 1: Import Anak ke-1 hanya mengisi email_wali (akses_portal_wali & password_portal kosong -> default WaliSimak#2026)
+        $spreadsheet1 = new Spreadsheet;
+        $spreadsheet1->getActiveSheet()->fromArray([
+            $headings,
+            [
+                '20262001', '0092000001', 'Zaid Pertama', 'L', 'Bogor', '01-01-2013',
+                'Jl. Raya 1', '08120000001', '15-07-2026', 'VII-A',
+                'Ibu Aminah', 'ibu', '081377770001', 'aminah@keluarga.id',
+                '', 'Guru', '', '',
+            ],
+        ]);
+        $path1 = storage_path('framework/testing/multi-child-1.xlsx');
+        @mkdir(dirname($path1), 0777, true);
+        (new Xlsx($spreadsheet1))->save($path1);
+
+        $import1 = new StudentsImport($year);
+        Excel::import($import1, $path1);
+        @unlink($path1);
+
+        $user = User::query()->where('email', 'aminah@keluarga.id')->firstOrFail();
+        $this->assertTrue($user->hasRole(UserRole::OrangTua->value));
+        $this->assertSame('aminah', $user->username);
+        $this->assertTrue(Hash::check(StudentsImport::DEFAULT_PORTAL_PASSWORD, $user->password));
+
+        // Portal Dashboard mengingatkan agar mengganti kata sandi bawaan
+        $this->actingAs($user)
+            ->get(route('portal.dashboard'))
+            ->assertOk()
+            ->assertSee('Anda Masih Menggunakan Kata Sandi Bawaan')
+            ->assertSee('Zaid Pertama');
+
+        // Orang tua mengganti kata sandi sendiri di portal
+        $this->actingAs($user)
+            ->put(route('portal.profile.password'), [
+                'current_password' => StudentsImport::DEFAULT_PORTAL_PASSWORD,
+                'password' => 'SandiBaruAminah2026',
+                'password_confirmation' => 'SandiBaruAminah2026',
+            ])
+            ->assertRedirect(route('portal.profile.edit'));
+
+        // Banner pengingat hilang setelah kata sandi diperbarui
+        $this->actingAs($user->fresh())
+            ->get(route('portal.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Anda Masih Menggunakan Kata Sandi Bawaan');
+
+        // Batch 2: Import Anak ke-2 dengan email_wali yang sama
+        $spreadsheet2 = new Spreadsheet;
+        $spreadsheet2->getActiveSheet()->fromArray([
+            $headings,
+            [
+                '20262002', '0092000002', 'Hafshah Kedua', 'P', 'Bogor', '02-02-2015',
+                'Jl. Raya 1', '08120000002', '15-07-2026', 'VII-A',
+                'Ibu Aminah', 'ibu', '081377770001', 'aminah@keluarga.id',
+                '', 'Guru', '', '',
+            ],
+        ]);
+        $path2 = storage_path('framework/testing/multi-child-2.xlsx');
+        (new Xlsx($spreadsheet2))->save($path2);
+
+        $import2 = new StudentsImport($year);
+        Excel::import($import2, $path2);
+        @unlink($path2);
+
+        // Tidak membuat user/wali duplikat dan tidak menimpa kata sandi yang sudah diganti wali
+        $this->assertSame(0, $import2->parentsCreatedCount);
+        $this->assertSame(0, $import2->portalAccountsCreatedCount);
+        $this->assertSame(1, ParentProfile::query()->where('email', 'aminah@keluarga.id')->count());
+        $this->assertSame(1, User::query()->where('email', 'aminah@keluarga.id')->count());
+        $this->assertTrue(Hash::check('SandiBaruAminah2026', $user->fresh()->password));
+
+        // Kedua anak otomatis muncul di Portal Orang Tua
+        $this->actingAs($user->fresh())
+            ->get(route('portal.dashboard'))
+            ->assertOk()
+            ->assertSee('Zaid Pertama')
+            ->assertSee('Hafshah Kedua');
     }
 
     public function test_billing_create_and_generate_pages_display_workflow_guide_cards(): void
