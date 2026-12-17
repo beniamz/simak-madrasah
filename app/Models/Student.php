@@ -75,6 +75,11 @@ class Student extends Model
             ->withTimestamps();
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('issue_date');
+    }
+
     public function photoUrl(): ?string
     {
         if (! $this->photo_path) {

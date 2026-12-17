@@ -36,6 +36,9 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:PaymentSchedule', 'View:PaymentSchedule', 'Create:PaymentSchedule', 'Update:PaymentSchedule', 'Delete:PaymentSchedule',
             'ViewAny:Discount', 'View:Discount', 'Create:Discount', 'Update:Discount', 'Delete:Discount', 'Restore:Discount',
             'ViewAny:StudentPaymentExemption', 'View:StudentPaymentExemption', 'Create:StudentPaymentExemption', 'Update:StudentPaymentExemption', 'Delete:StudentPaymentExemption',
+
+            // Phase 4 — Billing / Tagihan
+            'ViewAny:Invoice', 'View:Invoice', 'Create:Invoice', 'Update:Invoice', 'Delete:Invoice',
         ];
 
         foreach ($permissions as $permission) {
@@ -57,6 +60,7 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:PaymentSchedule', 'View:PaymentSchedule',
             'ViewAny:Discount', 'View:Discount',
             'ViewAny:StudentPaymentExemption', 'View:StudentPaymentExemption',
+            'ViewAny:Invoice', 'View:Invoice',
         ];
 
         $bendaharaConfigPermissions = [
@@ -67,6 +71,7 @@ class RolePermissionSeeder extends Seeder
             'Create:PaymentSchedule', 'Update:PaymentSchedule', 'Delete:PaymentSchedule',
             'Create:Discount', 'Update:Discount', 'Delete:Discount', 'Restore:Discount',
             'Create:StudentPaymentExemption', 'Update:StudentPaymentExemption', 'Delete:StudentPaymentExemption',
+            'Create:Invoice', 'Update:Invoice', 'Delete:Invoice',
         ];
 
         foreach (UserRole::cases() as $roleEnum) {

@@ -4,6 +4,16 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.5.0-phase4] - 2026-12-17
+### Added
+- **Phase 4 — Billing System (Tagihan & Tunggakan)**:
+  - Migrasi dan model tagihan berbasis invoice: `invoices`, `invoice_items` (dengan *snapshot* nominal tarif & `billing_key` unik anti-duplikasi), dan `invoice_adjustments`.
+  - Enum domain: `InvoiceStatus` (*Belum Bayar*, *Dibayar Sebagian*, *Lunas*, *Jatuh Tempo*, *Dibatalkan*) dan `AdjustmentType`.
+  - Layanan `InvoiceService` (pembuatan tagihan manual, penomoran aman `INV-YYYYMM-XXXXX` dengan `lockForUpdate()`, penyesuaian disetujui, pembatalan dengan alasan wajib untuk tagihan yang belum dibayar) dan `BillingService` (generate bulanan/tahunan/sekali bayar untuk seluruh siswa aktif, per kelas, atau siswa tertentu tanpa duplikasi).
+  - Kebijakan otorisasi `InvoicePolicy` dan halaman Filament 5: **Generate Tagihan** (`GenerateBillingPage`), **Daftar Tagihan** (`InvoiceResource` + rincian item & histori penyesuaian), serta **Tunggakan Siswa** (`ArrearsPage` berbasis sisa tagihan aktual dan lama keterlambatan).
+  - Pembaruan `RolePermissionSeeder` dan widget `FoundationStatsWidget` (Total Tunggakan Aktif aktual).
+  - Suite pengujian Phase 4 (`Phase4BillingSystemTest` — total 32 test, 156 assertions lulus).
+
 ## [0.4.0-phase3] - 2026-12-17
 ### Added
 - **Phase 3 — Konfigurasi Pembayaran**:

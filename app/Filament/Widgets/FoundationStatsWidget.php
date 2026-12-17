@@ -4,12 +4,12 @@ namespace App\Filament\Widgets;
 
 use App\Enums\StudentStatus;
 use App\Models\AcademicYear;
-use App\Models\AuditLog;
+use App\Models\Invoice;
 use App\Models\ParentProfile;
 use App\Models\SchoolClass;
 use App\Models\SchoolSetting;
 use App\Models\Student;
-use App\Models\User;
+use App\Support\Formatters;
 use Filafly\Icons\Lucide\Enums\Lucide;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -20,7 +20,7 @@ class FoundationStatsWidget extends StatsOverviewWidget
 
     protected function getHeading(): ?string
     {
-        return 'Ringkasan Data Master & Sistem';
+        return 'Ringkasan Utama Madrasah';
     }
 
     protected function getDescription(): ?string
@@ -35,30 +35,25 @@ class FoundationStatsWidget extends StatsOverviewWidget
         $activeClasses = SchoolClass::query()->where('is_active', true)->count();
         $parentsCount = ParentProfile::query()->where('is_active', true)->count();
         $activeYear = AcademicYear::active();
-        $activeUsers = User::query()->where('is_active', true)->count();
-        $todayAuditCount = AuditLog::query()->whereDate('created_at', today())->count();
+        $totalArrears = (float) Invoice::query()->unsettled()->sum('remaining_amount');
+        $arrearsCount = Invoice::query()->unsettled()->count();
         $schoolSetting = SchoolSetting::current();
 
         return [
             Stat::make('Total Siswa Aktif', (string) $activeStudents)
-                ->description("Dari {$totalStudents} total data siswa")
+                ->description("Dari {$totalStudents} siswa • {$activeClasses} kelas • {$parentsCount} wali")
                 ->descriptionIcon(Lucide::GraduationCap)
                 ->color('success'),
 
-            Stat::make('Kelas & Wali Aktif', "{$activeClasses} Kelas")
-                ->description("{$parentsCount} data orang tua/wali aktif")
-                ->descriptionIcon(Lucide::Users)
-                ->color('info'),
+            Stat::make('Total Tunggakan Aktif', Formatters::rupiah($totalArrears))
+                ->description("{$arrearsCount} tagihan belum lunas")
+                ->descriptionIcon(Lucide::AlertCircle)
+                ->color($totalArrears > 0 ? 'danger' : 'success'),
 
             Stat::make('Tahun Ajaran Aktif', $activeYear?->name ?? 'Belum Diatur')
                 ->description($schoolSetting?->school_name ?: 'SIMAK MADRASAH')
                 ->descriptionIcon(Lucide::CalendarRange)
                 ->color($activeYear ? 'primary' : 'warning'),
-
-            Stat::make('Pengguna & Audit Hari Ini', "{$activeUsers} Akun")
-                ->description("{$todayAuditCount} aktivitas tercatat hari ini")
-                ->descriptionIcon(Lucide::Activity)
-                ->color('gray'),
         ];
     }
 }

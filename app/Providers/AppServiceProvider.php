@@ -7,6 +7,7 @@ use App\Listeners\HandleAuthEvents;
 use App\Models\AcademicYear;
 use App\Models\AuditLog;
 use App\Models\Discount;
+use App\Models\Invoice;
 use App\Models\ParentProfile;
 use App\Models\PaymentCategory;
 use App\Models\PaymentRule;
@@ -28,6 +29,7 @@ use App\Observers\UserObserver;
 use App\Policies\AcademicYearPolicy;
 use App\Policies\AuditLogPolicy;
 use App\Policies\DiscountPolicy;
+use App\Policies\InvoicePolicy;
 use App\Policies\ParentProfilePolicy;
 use App\Policies\PaymentCategoryPolicy;
 use App\Policies\PaymentRulePolicy;
@@ -87,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PaymentSchedule::class, PaymentSchedulePolicy::class);
         Gate::policy(Discount::class, DiscountPolicy::class);
         Gate::policy(StudentPaymentExemption::class, StudentPaymentExemptionPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
 
         User::observe(UserObserver::class);
         SchoolSetting::observe(SchoolSettingObserver::class);
