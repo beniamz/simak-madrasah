@@ -49,5 +49,5 @@ Aplikasi web manajemen administrasi pembayaran siswa, penagihan berbasis invoice
 - [x] Phase 5 — Payment System
 - [x] Phase 6 — Financial Management
 - [x] Phase 7 — Parent Portal
-- [ ] Phase 8 — Reporting & Dashboard
+- [x] Phase 8 — Reporting & Dashboard
 - [ ] Phase 9 — Finalization & Deployment

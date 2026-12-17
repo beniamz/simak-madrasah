@@ -9,6 +9,7 @@ use App\Http\Controllers\Portal\PortalNotificationController;
 use App\Http\Controllers\Portal\PortalPaymentController;
 use App\Http\Controllers\Portal\PortalProfileController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReportExportController;
 use App\Models\SchoolSetting;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -61,3 +62,9 @@ Route::middleware(['auth', 'active'])->prefix('payments')->name('payments.')->gr
 Route::middleware(['auth', 'active'])
     ->get('/attachments/{attachment}', [AttachmentController::class, 'show'])
     ->name('attachments.show');
+
+Route::middleware(['auth', 'active'])->prefix('admin/reports')->name('admin.reports.')->group(function (): void {
+    Route::get('/{type}/print', [ReportExportController::class, 'print'])->name('print');
+    Route::get('/{type}/pdf', [ReportExportController::class, 'pdf'])->name('pdf');
+    Route::get('/{type}/excel', [ReportExportController::class, 'excel'])->name('excel');
+});

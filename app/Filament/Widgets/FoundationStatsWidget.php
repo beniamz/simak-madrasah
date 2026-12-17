@@ -11,12 +11,16 @@ use App\Models\Payment;
 use App\Models\Student;
 use App\Services\CashService;
 use App\Support\Formatters;
+use Carbon\Carbon;
 use Filafly\Icons\Lucide\Enums\Lucide;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class FoundationStatsWidget extends StatsOverviewWidget
 {
+    use InteractsWithPageFilters;
+
     protected static ?int $sort = 1;
 
     protected function getHeading(): ?string
@@ -26,11 +30,21 @@ class FoundationStatsWidget extends StatsOverviewWidget
 
     protected function getDescription(): ?string
     {
-        return 'Statistik aktual langsung dari database SIMAK MADRASAH.';
+        return 'Statistik aktual langsung dari database SIMAK MADRASAH sesuai filter aktif.';
     }
 
     protected function getStats(): array
     {
+        $academicYearId = filled($this->pageFilters['academic_year_id'] ?? null)
+            ? (int) $this->pageFilters['academic_year_id']
+            : null;
+        $startDate = filled($this->pageFilters['start_date'] ?? null)
+            ? Carbon::parse((string) $this->pageFilters['start_date'])
+            : now()->startOfMonth();
+        $endDate = filled($this->pageFilters['end_date'] ?? null)
+            ? Carbon::parse((string) $this->pageFilters['end_date'])
+            : now();
+
         $activeStudents = Student::query()->where('status', StudentStatus::Active->value)->count();
         $todayTransactions = Payment::query()
             ->where('status', '!=', PaymentStatus::Voided->value)
@@ -39,19 +53,28 @@ class FoundationStatsWidget extends StatsOverviewWidget
         $todayIncome = (float) Payment::query()
             ->where('status', '!=', PaymentStatus::Voided->value)
             ->whereDate('payment_date', today())
-            ->sum('total_amount');
-        $monthIncome = (float) Payment::query()
+            ->selectRaw('COALESCE(SUM(total_amount - refunded_amount), 0) as total')
+            ->value('total');
+        $periodIncome = (float) Payment::query()
             ->where('status', '!=', PaymentStatus::Voided->value)
-            ->whereYear('payment_date', now()->year)
-            ->whereMonth('payment_date', now()->month)
-            ->sum('total_amount');
-        $monthExpense = (float) Expense::query()
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+            ->whereDate('payment_date', '>=', $startDate->toDateString())
+            ->whereDate('payment_date', '<=', $endDate->toDateString())
+            ->selectRaw('COALESCE(SUM(total_amount - refunded_amount), 0) as total')
+            ->value('total');
+        $periodExpense = (float) Expense::query()
             ->where('status', ExpenseStatus::Posted->value)
-            ->whereYear('expense_date', now()->year)
-            ->whereMonth('expense_date', now()->month)
+            ->whereDate('expense_date', '>=', $startDate->toDateString())
+            ->whereDate('expense_date', '<=', $endDate->toDateString())
             ->sum('amount');
-        $totalArrears = (float) Invoice::query()->unsettled()->sum('remaining_amount');
-        $arrearsCount = Invoice::query()->unsettled()->count();
+        $totalArrears = (float) Invoice::query()
+            ->unsettled()
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+            ->sum('remaining_amount');
+        $arrearsCount = Invoice::query()
+            ->unsettled()
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+            ->count();
         $cashBalance = (float) app(CashService::class)->getTotalCashBalance();
 
         return [
@@ -61,11 +84,11 @@ class FoundationStatsWidget extends StatsOverviewWidget
                 ->color('primary'),
 
             Stat::make('Pemasukan Hari Ini', Formatters::rupiah($todayIncome))
-                ->description('Bulan ini: '.Formatters::rupiah($monthIncome))
+                ->description('Periode terpilih: '.Formatters::rupiah($periodIncome))
                 ->descriptionIcon(Lucide::TrendingUp)
                 ->color('success'),
 
-            Stat::make('Pengeluaran Bulan Ini', Formatters::rupiah($monthExpense))
+            Stat::make('Pengeluaran Periode', Formatters::rupiah($periodExpense))
                 ->description('Total tunggakan: '.Formatters::rupiah($totalArrears)." ({$arrearsCount} tagihan)")
                 ->descriptionIcon(Lucide::TrendingDown)
                 ->color('warning'),

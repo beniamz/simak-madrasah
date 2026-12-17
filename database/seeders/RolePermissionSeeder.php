@@ -51,6 +51,9 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:ExpenseCategory', 'View:ExpenseCategory', 'Create:ExpenseCategory', 'Update:ExpenseCategory', 'Delete:ExpenseCategory', 'Restore:ExpenseCategory',
             'ViewAny:Expense', 'View:Expense', 'Create:Expense', 'Void:Expense',
             'ViewAny:FinancialPeriod', 'Create:FinancialPeriod',
+
+            // Phase 8 — Laporan
+            'ViewAny:Report',
         ];
 
         foreach ($permissions as $permission) {
@@ -95,6 +98,7 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:ExpenseCategory', 'View:ExpenseCategory', 'Create:ExpenseCategory', 'Update:ExpenseCategory', 'Delete:ExpenseCategory', 'Restore:ExpenseCategory',
             'ViewAny:Expense', 'View:Expense', 'Create:Expense', 'Void:Expense',
             'ViewAny:FinancialPeriod', 'Create:FinancialPeriod',
+            'ViewAny:Report',
         ];
 
         $kepalaPermissions = [
@@ -104,6 +108,7 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:ExpenseCategory', 'View:ExpenseCategory',
             'ViewAny:Expense', 'View:Expense',
             'ViewAny:FinancialPeriod',
+            'ViewAny:Report',
         ];
 
         $petugasPermissions = [

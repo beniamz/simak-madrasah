@@ -416,7 +416,7 @@ class ParentPortalService
 
         $paymentCount = Payment::query()
             ->whereIn('student_id', $studentIds)
-            ->where('status', PaymentStatus::Posted->value)
+            ->where('status', '!=', PaymentStatus::Voided->value)
             ->count();
 
         return [

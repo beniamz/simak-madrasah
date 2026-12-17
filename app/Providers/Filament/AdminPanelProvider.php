@@ -3,8 +3,15 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\ArrearsByClassChart;
 use App\Filament\Widgets\FoundationStatsWidget;
+use App\Filament\Widgets\MonthlyIncomeExpenseChart;
+use App\Filament\Widgets\PaymentsByTypeChart;
+use App\Filament\Widgets\PaymentTrendChart;
 use App\Filament\Widgets\RecentAuditLogsWidget;
+use App\Filament\Widgets\RecentPaymentsWidget;
+use App\Filament\Widgets\TopArrearsStudentsWidget;
+use App\Filament\Widgets\UpcomingDueInvoicesWidget;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\SchoolSetting;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
@@ -92,6 +99,13 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
                 FoundationStatsWidget::class,
+                MonthlyIncomeExpenseChart::class,
+                PaymentTrendChart::class,
+                ArrearsByClassChart::class,
+                PaymentsByTypeChart::class,
+                RecentPaymentsWidget::class,
+                TopArrearsStudentsWidget::class,
+                UpcomingDueInvoicesWidget::class,
                 RecentAuditLogsWidget::class,
             ])
             ->plugins([

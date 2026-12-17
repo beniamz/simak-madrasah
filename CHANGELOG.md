@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.9.0-phase8] - 2026-12-17
+### Added
+- **Phase 8 — Reporting & Dashboard (Laporan Keuangan, PDF/Excel/Print & Dashboard Admin)**:
+  - Layanan terpusat [ReportService.php](file:///d:/laragon/www/simak-madrasah/app/Services/ReportService.php) untuk perhitungan akurat 9 laporan dan 4 seri grafik Dashboard Admin menggunakan transaksi sah (`posted`, `partially_refunded`, `refunded`) tanpa mencampurkan tagihan belum dibayar ke dalam pemasukan kas.
+  - Ekspor seragam PDF ([report.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/pdf/report.blade.php) ber-kop madrasah & tanda tangan), Excel ([TabularReportExport.php](file:///d:/laragon/www/simak-madrasah/app/Exports/TabularReportExport.php)), dan *Print* ([print.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/reports/print.blade.php)) melalui [ReportExportController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/ReportExportController.php) dengan proteksi otorisasi per peran dan pencatatan di `audit_logs`.
+  - Seluruh 9 halaman menu **Laporan** berbasis [BaseReportPage.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Pages/Reports/BaseReportPage.php): **Laporan Transaksi**, **Laporan Pembayaran Siswa**, **Laporan Pembayaran per Kelas**, **Laporan Pembayaran per Jenis**, **Laporan Tunggakan**, **Laporan Pemasukan**, **Laporan Pengeluaran**, **Laporan Arus Kas**, dan **Laporan Tahunan**.
+  - Peningkatan **Dashboard Admin** ([Dashboard.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Pages/Dashboard.php)) dengan filter Tahun Ajaran & rentang tanggal (`HasFiltersForm`), pembaruan [FoundationStatsWidget.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Widgets/FoundationStatsWidget.php), 4 widget grafik Chart.js (`MonthlyIncomeExpenseChart`, `PaymentTrendChart`, `ArrearsByClassChart`, `PaymentsByTypeChart`), serta widget operasional (`RecentPaymentsWidget`, `TopArrearsStudentsWidget`, `UpcomingDueInvoicesWidget`, dan `RecentAuditLogsWidget`).
+  - Penambahan permission `ViewAny:Report` pada `RolePermissionSeeder` dan suite pengujian [Phase8ReportingDashboardTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/Phase8ReportingDashboardTest.php) (total 53 test, 386 assertions lulus).
+
 ## [0.8.0-phase7] - 2026-12-17
 ### Added
 - **Phase 7 — Parent Portal (Portal Orang Tua / Wali)**:
