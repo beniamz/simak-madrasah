@@ -3,6 +3,11 @@
 Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini menggunakan format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
 ## [Unreleased]
+### Fixed
+- Rebuild bundle aset Vite + Tailwind CSS 4 (`npm run build`) agar seluruh utilitas tampilan halaman beranda dan portal termuat sempurna, serta perbaikan header responsif mobile (`375px`) tanpa horizontal overflow.
+- Perbaikan `SchoolSetting::current()` untuk menyimpan array atribut di cache (mengatasi `__PHP_Incomplete_Class` saat `serializable_classes => false` aktif pada Laravel 13 database cache).
+- Penetapan tema terang default (`ThemeMode::Light`) pada `AdminPanelProvider` agar konsisten dengan palet warna `#F8FAFC` / `#FFFFFF` / `#17365D`.
+- Penambahan `@livewireStyles`, `@livewireScripts`, `[x-cloak]`, dan font lokal `Inter` pada layout portal & beranda.
 
 ## [0.5.0-phase4] - 2026-12-17
 ### Added

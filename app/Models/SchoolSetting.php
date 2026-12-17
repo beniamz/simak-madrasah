@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Storage;
 ])]
 class SchoolSetting extends Model
 {
-    public const CACHE_KEY = 'simak.school_setting.current';
+    public const CACHE_KEY = 'simak.school_setting.current.v2';
 
     /**
      * @return array<string, string>
@@ -48,9 +48,23 @@ class SchoolSetting extends Model
 
     public static function current(): ?self
     {
-        return Cache::rememberForever(self::CACHE_KEY, function (): ?self {
-            return static::query()->first();
-        });
+        $cached = Cache::get(self::CACHE_KEY);
+
+        if (! is_array($cached)) {
+            $record = static::query()->first();
+            if (! $record) {
+                return null;
+            }
+
+            $cached = $record->getAttributes();
+            Cache::forever(self::CACHE_KEY, $cached);
+        }
+
+        $model = new static;
+        $model->setRawAttributes($cached, true);
+        $model->exists = true;
+
+        return $model;
     }
 
     public static function clearCache(): void

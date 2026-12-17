@@ -10,6 +10,7 @@ use App\Models\SchoolSetting;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filafly\Icons\Lucide\Enums\Lucide;
 use Filafly\Icons\Lucide\LucideIcons;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -68,6 +69,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->font('Inter')
+            ->defaultThemeMode(ThemeMode::Light)
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Data Master')

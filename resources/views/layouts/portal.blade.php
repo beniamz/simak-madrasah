@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Portal Orang Tua') — {{ $school?->school_name ?? 'SIMAK MADRASAH' }}</title>
+    <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 <body class="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased">
-    <div x-data="{ mobileMenuOpen: false }" class="min-h-screen flex flex-col">
+    <div x-data="{ mobileMenuOpen: false }" class="flex min-h-screen flex-col">
         <header class="sticky top-0 z-30 border-b border-slate-200 bg-[#17365D] text-white shadow-sm">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
                 <div class="flex items-center gap-3">
@@ -40,7 +42,7 @@
 
             <div x-show="mobileMenuOpen" x-cloak class="border-t border-white/10 bg-[#122b4a] px-4 py-3 lg:hidden">
                 <nav class="space-y-1">
-                    <a href="{{ route('portal.dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white bg-white/10">
+                    <a href="{{ route('portal.dashboard') }}" class="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white">
                         <x-lucide-layout-dashboard class="h-4 w-4" />
                         Beranda Portal
                     </a>
@@ -63,5 +65,6 @@
             {{ $school?->school_name ?? 'SIMAK MADRASAH' }} &bull; Portal Pemantauan Administrasi &amp; Keuangan Siswa
         </footer>
     </div>
+    @livewireScripts
 </body>
 </html>

@@ -24,4 +24,8 @@
         color: #1E293B;
         font-family: var(--font-sans);
     }
+
+    [x-cloak] {
+        display: none !important;
+    }
 }

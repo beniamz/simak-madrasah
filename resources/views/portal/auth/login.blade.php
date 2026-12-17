@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk Portal Orang Tua — {{ $school?->school_name ?? 'SIMAK MADRASAH' }}</title>
+    <link rel="stylesheet" href="{{ asset('fonts/filament/filament/inter/index.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-8 text-[#1E293B] antialiased">

@@ -171,10 +171,13 @@ class Phase1FoundationTest extends TestCase
 
     public function test_school_setting_caches_and_refreshes_on_update(): void
     {
+        config(['cache.default' => 'database']);
+
         $setting = SchoolSetting::query()->create([
             'school_name' => 'MA Negeri Contoh',
         ]);
 
+        $this->assertSame('MA Negeri Contoh', SchoolSetting::current()?->school_name);
         $this->assertSame('MA Negeri Contoh', SchoolSetting::current()?->school_name);
 
         $setting->update(['school_name' => 'MA Terpadu Baru']);
