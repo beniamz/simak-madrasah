@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-madrasah-navy: #17365D;
+    --color-madrasah-blue: #2563EB;
+    --color-madrasah-green: #16A34A;
+    --color-madrasah-amber: #F59E0B;
+    --color-madrasah-red: #DC2626;
+    --color-madrasah-bg: #F8FAFC;
+    --color-madrasah-surface: #FFFFFF;
+    --color-madrasah-ink: #1E293B;
+    --color-madrasah-muted: #64748B;
+}
+
+@layer base {
+    body {
+        background-color: #F8FAFC;
+        color: #1E293B;
+        font-family: var(--font-sans);
+    }
+}
