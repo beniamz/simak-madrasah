@@ -8,6 +8,7 @@
     @vite(['resources/css/app.css'])
     <style>
         @media print {
+            @page { size: A4 portrait; margin: 12mm; }
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
             .receipt-sheet { box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin: 0 !important; }

@@ -15,29 +15,37 @@
         .meta-table td { padding: 2px 4px; vertical-align: top; }
         .items-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         .items-table th { background: #F1F5F9; color: #17365D; text-align: left; padding: 6px 8px; border-bottom: 1px solid #CBD5E1; }
+        .items-table th.right, .right { text-align: right !important; }
         .items-table td { padding: 6px 8px; border-bottom: 1px solid #E2E8F0; }
-        .right { text-align: right; }
         .total-row td { border-top: 2px solid #17365D; font-weight: bold; color: #17365D; background: #F8FAFC; }
         .void-banner { background: #FEF2F2; border: 1px solid #DC2626; color: #DC2626; padding: 6px; text-align: center; font-weight: bold; margin-bottom: 10px; }
-        .footer-table { width: 100%; margin-top: 24px; border-collapse: collapse; }
+        .footer-table { width: 100%; margin-top: 24px; border-collapse: collapse; page-break-inside: avoid; }
     </style>
 </head>
 <body>
     <div class="header">
         <table class="header-table">
             <tr>
-                <td style="width: 65%; vertical-align: top;">
-                    @if (! empty($logoBase64))
-                        <img src="{{ $logoBase64 }}" alt="Logo" style="height: 44px; float: left; margin-right: 10px;">
-                    @endif
-                    <p class="school-name">{{ $school?->school_name ?? 'SIMAK MADRASAH' }}</p>
-                    @if ($school?->foundation_name)
-                        <p class="muted">{{ $school->foundation_name }}</p>
-                    @endif
-                    <p class="muted">{{ $school?->address ?? '-' }}</p>
-                    <p class="muted">Telp: {{ $school?->phone ?? '-' }} | Email: {{ $school?->email ?? '-' }}</p>
+                <td style="width: 68%; vertical-align: top;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            @if (! empty($logoBase64))
+                                <td style="width: 54px; vertical-align: top; padding-right: 10px;">
+                                    <img src="{{ $logoBase64 }}" alt="Logo" style="height: 46px; width: 46px;">
+                                </td>
+                            @endif
+                            <td style="vertical-align: top;">
+                                <p class="school-name">{{ $school?->school_name ?? 'SIMAK MADRASAH' }}</p>
+                                @if ($school?->foundation_name)
+                                    <p class="muted">{{ $school->foundation_name }}</p>
+                                @endif
+                                <p class="muted">{{ $school?->address ?? '-' }}</p>
+                                <p class="muted">Telp: {{ $school?->phone ?? '-' }} | Email: {{ $school?->email ?? '-' }}</p>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
-                <td style="width: 35%; text-align: right; vertical-align: top;">
+                <td style="width: 32%; text-align: right; vertical-align: top;">
                     <span class="badge">KUITANSI PEMBAYARAN</span>
                     <p style="font-weight: bold; margin: 6px 0 2px 0;">{{ $payment->transaction_number }}</p>
                     <p class="muted">Tanggal: {{ \App\Support\Formatters::date($payment->payment_date) }}</p>

@@ -71,7 +71,7 @@ class ReceiptController extends Controller
             'payment' => $payment,
             'school' => $school,
             'logoBase64' => $logoBase64,
-        ])->setPaper('a5', 'landscape');
+        ])->setPaper('a4', 'portrait');
 
         return $pdf->download("Kuitansi-{$payment->transaction_number}.pdf");
     }

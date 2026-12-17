@@ -12,6 +12,8 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 - **Card Info Panduan Menu Penagihan ([BillingGuideCard.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Support/BillingGuideCard.php)) & Rekonsiliasi Kas ([CashReconciliationPage.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Pages/CashReconciliationPage.php))**:
   - Menambahkan kartu info interaktif berbasis Filament `Callout` pada form pembuatan/generate menu **Pengaturan Tarif**, **Jadwal Pembayaran**, **Generate Tagihan**, dan **Daftar Tagihan** agar **Super Admin**, **Bendahara**, dan **Petugas** langsung memahami fungsi dan urutan alur kerja penagihan.
   - Menambahkan kartu info mendetail pada halaman **Rekonsiliasi Kas** terkait pengertian, rumus selisih (*variance*), fungsi kontrol akuntabilitas kas/bank, arsip audit, dan langkah penggunaan.
+- **Kuitansi Pembayaran PDF & Cetak A4 Portrait ([ReceiptController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/ReceiptController.php), [receipt.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/pdf/receipt.blade.php), [print.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/receipts/print.blade.php))**:
+  - Mengubah ukuran kertas unduhan PDF dan cetak kuitansi pembayaran dari A5 *landscape* menjadi **A4 *portrait*** agar daftar rincian tagihan multi-item muat rapi dalam satu halaman, merapikan tata letak kop berlogo tanpa pembungkusan teks, dan meratakan kanan header kolom `Nominal`.
 - Pengujian tambahan pada [RevisionGuardianImportAndGuidesTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/RevisionGuardianImportAndGuidesTest.php).
 
 ## [1.0.0] - 2026-12-17
