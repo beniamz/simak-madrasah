@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\CashAccountType;
 use App\Models\CashAccount;
+use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use Illuminate\Database\Seeder;
 
@@ -49,6 +50,28 @@ class FinanceDefaultSeeder extends Seeder
                     'default_cash_account_id' => $method['default_cash_account_id'],
                     'is_active' => true,
                     'sort_order' => $method['sort_order'],
+                ],
+            );
+        }
+
+        $expenseCategories = [
+            ['code' => 'HONOR', 'name' => 'Honor Guru'],
+            ['code' => 'ATK', 'name' => 'ATK'],
+            ['code' => 'OPERASIONAL', 'name' => 'Operasional'],
+            ['code' => 'LISTRIK', 'name' => 'Listrik'],
+            ['code' => 'AIR', 'name' => 'Air'],
+            ['code' => 'PEMELIHARAAN', 'name' => 'Pemeliharaan'],
+            ['code' => 'KEGIATAN', 'name' => 'Kegiatan Siswa'],
+            ['code' => 'PERLENGKAPAN', 'name' => 'Pembelian Perlengkapan'],
+            ['code' => 'LAINNYA', 'name' => 'Pengeluaran Lainnya'],
+        ];
+
+        foreach ($expenseCategories as $cat) {
+            ExpenseCategory::query()->firstOrCreate(
+                ['code' => $cat['code']],
+                [
+                    'name' => $cat['name'],
+                    'is_active' => true,
                 ],
             );
         }

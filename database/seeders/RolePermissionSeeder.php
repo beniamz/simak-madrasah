@@ -44,6 +44,13 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:Payment', 'View:Payment', 'Create:Payment', 'Void:Payment',
             'ViewAny:PaymentRefund', 'View:PaymentRefund', 'Create:PaymentRefund',
             'ViewAny:PaymentMethod', 'View:PaymentMethod', 'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod',
+
+            // Phase 6 — Kas, Pengeluaran & Rekonsiliasi
+            'ViewAny:CashAccount', 'View:CashAccount', 'Create:CashAccount', 'Update:CashAccount', 'Delete:CashAccount',
+            'ViewAny:CashTransaction', 'View:CashTransaction', 'Create:CashTransaction',
+            'ViewAny:ExpenseCategory', 'View:ExpenseCategory', 'Create:ExpenseCategory', 'Update:ExpenseCategory', 'Delete:ExpenseCategory', 'Restore:ExpenseCategory',
+            'ViewAny:Expense', 'View:Expense', 'Create:Expense', 'Void:Expense',
+            'ViewAny:FinancialPeriod', 'Create:FinancialPeriod',
         ];
 
         foreach ($permissions as $permission) {
@@ -83,6 +90,20 @@ class RolePermissionSeeder extends Seeder
             'Create:Payment', 'Void:Payment',
             'Create:PaymentRefund',
             'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod',
+            'ViewAny:CashAccount', 'View:CashAccount', 'Create:CashAccount', 'Update:CashAccount', 'Delete:CashAccount',
+            'ViewAny:CashTransaction', 'View:CashTransaction', 'Create:CashTransaction',
+            'ViewAny:ExpenseCategory', 'View:ExpenseCategory', 'Create:ExpenseCategory', 'Update:ExpenseCategory', 'Delete:ExpenseCategory', 'Restore:ExpenseCategory',
+            'ViewAny:Expense', 'View:Expense', 'Create:Expense', 'Void:Expense',
+            'ViewAny:FinancialPeriod', 'Create:FinancialPeriod',
+        ];
+
+        $kepalaPermissions = [
+            ...$readOnlyMasterAndConfig,
+            'ViewAny:CashAccount', 'View:CashAccount',
+            'ViewAny:CashTransaction', 'View:CashTransaction',
+            'ViewAny:ExpenseCategory', 'View:ExpenseCategory',
+            'ViewAny:Expense', 'View:Expense',
+            'ViewAny:FinancialPeriod',
         ];
 
         $petugasPermissions = [
@@ -100,7 +121,7 @@ class RolePermissionSeeder extends Seeder
                 UserRole::SuperAdmin => $role->syncPermissions($permissions),
                 UserRole::Bendahara => $role->syncPermissions($bendaharaConfigPermissions),
                 UserRole::PetugasPembayaran => $role->syncPermissions($petugasPermissions),
-                UserRole::KepalaMadrasah => $role->syncPermissions($readOnlyMasterAndConfig),
+                UserRole::KepalaMadrasah => $role->syncPermissions($kepalaPermissions),
                 UserRole::OrangTua => $role->syncPermissions([]),
             };
         }

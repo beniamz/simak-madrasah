@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalDashboardController;
 use App\Http\Controllers\ReceiptController;
@@ -38,3 +39,7 @@ Route::middleware(['auth', 'active'])->prefix('payments')->name('payments.')->gr
     Route::get('/{payment}/receipt', [ReceiptController::class, 'show'])->name('receipt.show');
     Route::get('/{payment}/receipt/pdf', [ReceiptController::class, 'downloadPdf'])->name('receipt.pdf');
 });
+
+Route::middleware(['auth', 'active'])
+    ->get('/attachments/{attachment}', [AttachmentController::class, 'show'])
+    ->name('attachments.show');

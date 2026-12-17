@@ -2,8 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\ExpenseStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StudentStatus;
+use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Student;
@@ -43,6 +45,11 @@ class FoundationStatsWidget extends StatsOverviewWidget
             ->whereYear('payment_date', now()->year)
             ->whereMonth('payment_date', now()->month)
             ->sum('total_amount');
+        $monthExpense = (float) Expense::query()
+            ->where('status', ExpenseStatus::Posted->value)
+            ->whereYear('expense_date', now()->year)
+            ->whereMonth('expense_date', now()->month)
+            ->sum('amount');
         $totalArrears = (float) Invoice::query()->unsettled()->sum('remaining_amount');
         $arrearsCount = Invoice::query()->unsettled()->count();
         $cashBalance = (float) app(CashService::class)->getTotalCashBalance();
@@ -58,10 +65,10 @@ class FoundationStatsWidget extends StatsOverviewWidget
                 ->descriptionIcon(Lucide::TrendingUp)
                 ->color('success'),
 
-            Stat::make('Total Tunggakan Aktif', Formatters::rupiah($totalArrears))
-                ->description("{$arrearsCount} tagihan belum lunas")
-                ->descriptionIcon(Lucide::AlertCircle)
-                ->color($totalArrears > 0 ? 'danger' : 'success'),
+            Stat::make('Pengeluaran Bulan Ini', Formatters::rupiah($monthExpense))
+                ->description('Total tunggakan: '.Formatters::rupiah($totalArrears)." ({$arrearsCount} tagihan)")
+                ->descriptionIcon(Lucide::TrendingDown)
+                ->color('warning'),
 
             Stat::make('Saldo Kas Keseluruhan', Formatters::rupiah($cashBalance))
                 ->description('Total saldo kas tunai & rekening bank')

@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.7.0-phase6] - 2026-12-17
+### Added
+- **Phase 6 — Financial Management (Kas, Pengeluaran, Buku Kas & Rekonsiliasi)**:
+  - Migrasi dan model keuangan: `expense_categories`, `expenses`, `financial_periods`, dan `attachments`.
+  - Enum domain: `ExpenseStatus`, `FinancialPeriodStatus`, serta penambahan `CashSourceType::ExpenseVoidReversal`.
+  - Perluasan `CashService` (pemasukan non-siswa, transfer antar kas atomik, buku kas dengan saldo awal dan saldo berjalan, serta rekonsiliasi saldo periode) dan layanan baru `ExpenseService` (penomoran `EXP-YYYYMMDD-XXXX`, pemotongan saldo kas atomik, lampiran nota privat, dan pembatalan/void dengan koreksi kas).
+  - Controller [AttachmentController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/AttachmentController.php) untuk menyajikan bukti nota privat secara aman berbasis Policy.
+  - Seluruh 8 menu grup **Keuangan**: **Dashboard Keuangan**, **Akun Kas dan Bank**, **Kas Masuk**, **Kas Keluar**, **Kategori Pengeluaran**, **Data Pengeluaran**, **Buku Kas**, dan **Rekonsiliasi Kas**.
+  - Seeder 9 kategori pengeluaran awal di `FinanceDefaultSeeder`, Policy (`CashAccountPolicy`, `CashTransactionPolicy`, `ExpenseCategoryPolicy`, `ExpensePolicy`, `FinancialPeriodPolicy`), serta pembaruan `FoundationStatsWidget`.
+  - Suite pengujian Phase 6 (`Phase6FinancialManagementTest` — seluruh 6 skenario uji kas Bagian V dan proteksi lampiran lulus; total 46 test, 256 assertions).
+
 ## [0.6.0-phase5] - 2026-12-17
 ### Added
 - **Phase 5 — Payment System (Transaksi, Cicilan, Kuitansi, Void & Refund)**:
