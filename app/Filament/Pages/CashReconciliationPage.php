@@ -19,6 +19,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -26,6 +27,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 
 class CashReconciliationPage extends Page implements HasActions, HasTable
@@ -144,7 +146,28 @@ class CashReconciliationPage extends Page implements HasActions, HasTable
 
     public function content(Schema $schema): Schema
     {
+        $infoHtml = '<div style="margin-top: 0.45rem; line-height: 1.6;">'
+            .'<p style="margin: 0 0 0.6rem 0;"><strong>Pengertian:</strong> Menu <strong>Rekonsiliasi Kas</strong> digunakan untuk mencocokkan (<em>cash opname</em> / audit saldo) antara <strong>Saldo Akhir Sistem</strong> pada Buku Kas dengan <strong>Saldo Fisik Uang Tunai</strong> di brankas bendahara atau <strong>Saldo Rekening Koran Bank</strong> aktual pada akhir periode tertentu.</p>'
+            .'<p style="margin: 0 0 0.35rem 0; font-weight: 600;">Fungsi &amp; Tujuan Utama:</p>'
+            .'<ul style="margin: 0 0 0.6rem 0; padding-left: 1.25rem;">'
+            .'<li style="margin-bottom: 0.2rem;"><strong>Deteksi Selisih (<em>Variance</em>) Dini:</strong> Menghitung otomatis <code>Selisih = Saldo Aktual &minus; Saldo Akhir Sistem</code>. Selisih bernilai <strong>Rp0</strong> ditandai hijau (seimbang), sedangkan selisih tidak nol ditandai merah agar segera ditelusuri.</li>'
+            .'<li style="margin-bottom: 0.2rem;"><strong>Kontrol Akuntabilitas Kas &amp; Bank:</strong> Mendeteksi transaksi yang belum terinput, biaya administrasi/bunga bank, salah pencatatan nominal, maupun kesalahan hitung uang tunai fisik.</li>'
+            .'<li style="margin-bottom: 0.2rem;"><strong>Arsip Pemeriksaan Berkala &amp; Audit:</strong> Menyimpan riwayat resmi rekonsiliasi per periode lengkap dengan saldo awal sistem, saldo akhir sistem, saldo aktual, catatan pemeriksaan, nama petugas pemeriksa, dan jejak pada <em>Audit Log</em>.</li>'
+            .'</ul>'
+            .'<p style="margin: 0 0 0.35rem 0; font-weight: 600;">Langkah Penggunaan:</p>'
+            .'<ol style="margin: 0; padding-left: 1.25rem;">'
+            .'<li style="margin-bottom: 0.15rem;">Klik tombol <strong>Proses Rekonsiliasi Kas</strong> di pojok kanan atas, lalu pilih <strong>Akun Kas / Rekening Bank</strong> serta tanggal <strong>Mulai</strong> dan <strong>Akhir Periode</strong>.</li>'
+            .'<li style="margin-bottom: 0.15rem;">Hitung uang tunai fisik atau periksa saldo rekening koran bank pada tanggal akhir periode, lalu isi ke kolom <strong>Saldo Fisik / Rekening Koran Aktual</strong>.</li>'
+            .'<li>Jika masih ada selisih karena transaksi yang terlewat (mis. biaya admin bank atau pemasukan lain), catat terlebih dahulu di menu <strong>Kas Masuk</strong> / <strong>Kas Keluar</strong> sebelum atau setelah pemeriksaan sebagai tindak lanjut.</li>'
+            .'</ol>'
+            .'</div>';
+
         return $schema->components([
+            Callout::make('Panduan & Fungsi Menu: Rekonsiliasi Kas')
+                ->info()
+                ->icon(Lucide::Info)
+                ->description(new HtmlString($infoHtml))
+                ->columnSpanFull(),
             EmbeddedTable::make(),
         ]);
     }

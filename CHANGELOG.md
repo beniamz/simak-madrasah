@@ -9,9 +9,10 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
   - Memperbarui [StudentsImport.php](file:///d:/laragon/www/simak-madrasah/app/Imports/StudentsImport.php) agar otomatis membuat/menautkan entri **Data Orang Tua/Wali** (`ParentProfile` + pivot `parent_student`) sekaligus akun **Data Pengguna** ber-role `orang_tua` setiap kali `email_wali` diisi (dengan `username` unik otomatis dan sandi bawaan `WaliSimak#2026`), serta menggabungkan keluarga multi-anak tanpa menduplikasi akun maupun menimpa sandi yang sudah diubah wali.
 - **Pengingat Ganti Kata Sandi Bawaan di Portal Orang Tua**:
   - Menambahkan banner peringatan pada [PortalDashboardController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/Portal/PortalDashboardController.php) dan [dashboard.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/portal/dashboard.blade.php) selama akun wali masih menggunakan `WaliSimak#2026`.
-- **Card Info Panduan Menu Penagihan ([BillingGuideCard.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Support/BillingGuideCard.php))**:
+- **Card Info Panduan Menu Penagihan ([BillingGuideCard.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Support/BillingGuideCard.php)) & Rekonsiliasi Kas ([CashReconciliationPage.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Pages/CashReconciliationPage.php))**:
   - Menambahkan kartu info interaktif berbasis Filament `Callout` pada form pembuatan/generate menu **Pengaturan Tarif**, **Jadwal Pembayaran**, **Generate Tagihan**, dan **Daftar Tagihan** agar **Super Admin**, **Bendahara**, dan **Petugas** langsung memahami fungsi dan urutan alur kerja penagihan.
-- Pengujian tambahan pada [RevisionGuardianImportAndGuidesTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/RevisionGuardianImportAndGuidesTest.php) (total 60 test, 482 assertions lulus).
+  - Menambahkan kartu info mendetail pada halaman **Rekonsiliasi Kas** terkait pengertian, rumus selisih (*variance*), fungsi kontrol akuntabilitas kas/bank, arsip audit, dan langkah penggunaan.
+- Pengujian tambahan pada [RevisionGuardianImportAndGuidesTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/RevisionGuardianImportAndGuidesTest.php).
 
 ## [1.0.0] - 2026-12-17
 ### Added

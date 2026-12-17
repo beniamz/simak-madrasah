@@ -201,5 +201,12 @@ class RevisionGuardianImportAndGuidesTest extends TestCase
                 ->assertSee('Generate Tagihan')
                 ->assertSee('Daftar Tagihan');
         }
+
+        $this->actingAs($bendahara)
+            ->get('/admin/cash-reconciliation-page')
+            ->assertOk()
+            ->assertSee('Panduan &amp; Fungsi Menu: Rekonsiliasi Kas', false)
+            ->assertSee('Deteksi Selisih')
+            ->assertSee('Saldo Fisik Uang Tunai');
     }
 }
