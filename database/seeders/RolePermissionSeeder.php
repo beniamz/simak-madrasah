@@ -28,6 +28,14 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:SchoolClass', 'View:SchoolClass', 'Create:SchoolClass', 'Update:SchoolClass', 'Delete:SchoolClass', 'Restore:SchoolClass',
             'ViewAny:Student', 'View:Student', 'Create:Student', 'Update:Student', 'Delete:Student', 'Restore:Student',
             'ViewAny:ParentProfile', 'View:ParentProfile', 'Create:ParentProfile', 'Update:ParentProfile', 'Delete:ParentProfile', 'Restore:ParentProfile',
+
+            // Phase 3 — Konfigurasi Pembayaran
+            'ViewAny:PaymentCategory', 'View:PaymentCategory', 'Create:PaymentCategory', 'Update:PaymentCategory', 'Delete:PaymentCategory', 'Restore:PaymentCategory',
+            'ViewAny:PaymentType', 'View:PaymentType', 'Create:PaymentType', 'Update:PaymentType', 'Delete:PaymentType', 'Restore:PaymentType',
+            'ViewAny:PaymentRule', 'View:PaymentRule', 'Create:PaymentRule', 'Update:PaymentRule', 'Delete:PaymentRule', 'Restore:PaymentRule',
+            'ViewAny:PaymentSchedule', 'View:PaymentSchedule', 'Create:PaymentSchedule', 'Update:PaymentSchedule', 'Delete:PaymentSchedule',
+            'ViewAny:Discount', 'View:Discount', 'Create:Discount', 'Update:Discount', 'Delete:Discount', 'Restore:Discount',
+            'ViewAny:StudentPaymentExemption', 'View:StudentPaymentExemption', 'Create:StudentPaymentExemption', 'Update:StudentPaymentExemption', 'Delete:StudentPaymentExemption',
         ];
 
         foreach ($permissions as $permission) {
@@ -37,12 +45,28 @@ class RolePermissionSeeder extends Seeder
             ]);
         }
 
-        $readOnlyMasterPermissions = [
+        $readOnlyMasterAndConfig = [
             'ViewAny:AcademicYear', 'View:AcademicYear',
             'ViewAny:Semester', 'View:Semester',
             'ViewAny:SchoolClass', 'View:SchoolClass',
             'ViewAny:Student', 'View:Student',
             'ViewAny:ParentProfile', 'View:ParentProfile',
+            'ViewAny:PaymentCategory', 'View:PaymentCategory',
+            'ViewAny:PaymentType', 'View:PaymentType',
+            'ViewAny:PaymentRule', 'View:PaymentRule',
+            'ViewAny:PaymentSchedule', 'View:PaymentSchedule',
+            'ViewAny:Discount', 'View:Discount',
+            'ViewAny:StudentPaymentExemption', 'View:StudentPaymentExemption',
+        ];
+
+        $bendaharaConfigPermissions = [
+            ...$readOnlyMasterAndConfig,
+            'Create:PaymentCategory', 'Update:PaymentCategory', 'Delete:PaymentCategory', 'Restore:PaymentCategory',
+            'Create:PaymentType', 'Update:PaymentType', 'Delete:PaymentType', 'Restore:PaymentType',
+            'Create:PaymentRule', 'Update:PaymentRule', 'Delete:PaymentRule', 'Restore:PaymentRule',
+            'Create:PaymentSchedule', 'Update:PaymentSchedule', 'Delete:PaymentSchedule',
+            'Create:Discount', 'Update:Discount', 'Delete:Discount', 'Restore:Discount',
+            'Create:StudentPaymentExemption', 'Update:StudentPaymentExemption', 'Delete:StudentPaymentExemption',
         ];
 
         foreach (UserRole::cases() as $roleEnum) {
@@ -53,9 +77,9 @@ class RolePermissionSeeder extends Seeder
 
             match ($roleEnum) {
                 UserRole::SuperAdmin => $role->syncPermissions($permissions),
-                UserRole::Bendahara,
+                UserRole::Bendahara => $role->syncPermissions($bendaharaConfigPermissions),
                 UserRole::PetugasPembayaran,
-                UserRole::KepalaMadrasah => $role->syncPermissions($readOnlyMasterPermissions),
+                UserRole::KepalaMadrasah => $role->syncPermissions($readOnlyMasterAndConfig),
                 UserRole::OrangTua => $role->syncPermissions([]),
             };
         }

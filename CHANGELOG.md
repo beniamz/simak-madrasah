@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.4.0-phase3] - 2026-12-17
+### Added
+- **Phase 3 — Konfigurasi Pembayaran**:
+  - Migrasi dan model konfigurasi pembayaran: `payment_categories`, `payment_types`, `payment_rules`, `payment_schedules`, `discounts`, dan `student_payment_exemptions`.
+  - Enum domain: `PaymentFrequency`, `DiscountType`, dan `ExemptionType`.
+  - Layanan `TariffCalculatorService` untuk resolusi tarif efektif berdasarkan tahun ajaran, target kelas, masa berlaku, serta kalkulasi potongan/pembebasan siswa secara presisi (`DECIMAL(15,2)` + `bcmath`).
+  - Kebijakan otorisasi `BaseFinancialConfigPolicy` & Policy per entitas (akses penuh untuk `super_admin` dan `bendahara`; *read-only* bagi `petugas_pembayaran` dan `kepala_madrasah`) serta `PaymentRuleObserver`.
+  - Seeder default `PaymentDefaultSeeder` (kategori awal: *Bulanan*, *Wajib/Rutin*, *Dapat Dicicil*; jenis awal: *SPP*, *Uang Buku*, *Uang PPDB*, *Uang Gedung*).
+  - Resource Filament 5: **Kategori Pembayaran**, **Jenis Pembayaran**, **Pengaturan Tarif**, **Jadwal Pembayaran**, **Diskon & Keringanan**, dan **Pembebasan & Beasiswa Siswa**.
+  - Suite pengujian Phase 3 (`Phase3PaymentConfigTest` — total 27 test, 123 assertions lulus).
+
 ## [0.3.0-phase2] - 2026-12-17
 ### Added
 - **Phase 2 — Data Master**:

@@ -44,7 +44,7 @@ Aplikasi web manajemen administrasi pembayaran siswa, penagihan berbasis invoice
 - [x] Dokumentasi Arsitektur & Desain Database
 - [x] Phase 1 — Project Foundation
 - [x] Phase 2 — Data Master
-- [ ] Phase 3 — Konfigurasi Pembayaran
+- [x] Phase 3 — Konfigurasi Pembayaran
 - [ ] Phase 4 — Billing System
 - [ ] Phase 5 — Payment System
 - [ ] Phase 6 — Financial Management
