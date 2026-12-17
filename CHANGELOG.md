@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [0.3.0-phase2] - 2026-12-17
+### Added
+- **Phase 2 — Data Master**:
+  - Migrasi dan model akademik & wali: `academic_years`, `semesters`, `classes` (`SchoolClass`), `students`, `student_enrollments`, `parents` (`ParentProfile`), dan `parent_student`.
+  - Enum domain: `Gender`, `StudentStatus`, `EnrollmentStatus`, dan `GuardianRelationship`.
+  - Kebijakan otorisasi (`AcademicYearPolicy`, `SemesterPolicy`, `SchoolClassPolicy`, `StudentPolicy`, `ParentProfilePolicy`), observer audit (`StudentObserver`, `ParentProfileObserver`, `AcademicYearObserver`), dan factory lengkap.
+  - Layanan `StudentPlacementService` untuk penempatan kelas dan proses kenaikan kelas massal sambil menjaga histori kelas tahun ajaran sebelumnya.
+  - Fitur Import & Export Excel data siswa (`StudentsExport`, `StudentsTemplateExport`, `StudentsImport`) lengkap dengan validasi unik NIS/NISN dan penempatan kelas otomatis.
+  - Resource Filament 5 untuk **Data Siswa** (CRUD, detail infolist, nonaktifkan, filter kelas/tahun ajaran/status, riwayat kelas & wali, naik kelas massal, import/export Excel), **Data Orang Tua/Wali** (multi-anak, multi-wali, buat akun portal), **Data Kelas**, **Tahun Ajaran** (aktivasi tunggal atomik tersinkron dengan `school_settings`), dan **Semester**.
+  - Pembaruan `RolePermissionSeeder` dan widget `FoundationStatsWidget` dengan statistik aktual siswa, kelas, wali, dan tahun ajaran aktif.
+  - Suite pengujian Phase 2 (`Phase2DataMasterTest` — total 22 test, 87 assertions lulus).
+
 ## [0.2.0-phase1] - 2026-12-17
 ### Added
 - **Phase 1 — Project Foundation**:

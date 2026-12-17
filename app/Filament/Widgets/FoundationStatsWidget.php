@@ -2,13 +2,17 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\StudentStatus;
+use App\Models\AcademicYear;
 use App\Models\AuditLog;
+use App\Models\ParentProfile;
+use App\Models\SchoolClass;
 use App\Models\SchoolSetting;
+use App\Models\Student;
 use App\Models\User;
 use Filafly\Icons\Lucide\Enums\Lucide;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Spatie\Permission\Models\Role;
 
 class FoundationStatsWidget extends StatsOverviewWidget
 {
@@ -16,42 +20,45 @@ class FoundationStatsWidget extends StatsOverviewWidget
 
     protected function getHeading(): ?string
     {
-        return 'Status Fondasi Sistem';
+        return 'Ringkasan Data Master & Sistem';
     }
 
     protected function getDescription(): ?string
     {
-        return 'Statistik aktual dari database untuk modul yang telah aktif pada Phase 1.';
+        return 'Statistik aktual langsung dari database SIMAK MADRASAH.';
     }
 
     protected function getStats(): array
     {
+        $activeStudents = Student::query()->where('status', StudentStatus::Active->value)->count();
+        $totalStudents = Student::query()->count();
+        $activeClasses = SchoolClass::query()->where('is_active', true)->count();
+        $parentsCount = ParentProfile::query()->where('is_active', true)->count();
+        $activeYear = AcademicYear::active();
         $activeUsers = User::query()->where('is_active', true)->count();
-        $totalUsers = User::query()->count();
-        $rolesCount = Role::query()->count();
         $todayAuditCount = AuditLog::query()->whereDate('created_at', today())->count();
         $schoolSetting = SchoolSetting::current();
 
         return [
-            Stat::make('Pengguna Aktif', (string) $activeUsers)
-                ->description("Dari total {$totalUsers} akun terdaftar")
-                ->descriptionIcon(Lucide::Users)
+            Stat::make('Total Siswa Aktif', (string) $activeStudents)
+                ->description("Dari {$totalStudents} total data siswa")
+                ->descriptionIcon(Lucide::GraduationCap)
                 ->color('success'),
 
-            Stat::make('Role & Otorisasi', (string) $rolesCount)
-                ->description('Role aktif berbasis Spatie Permission')
-                ->descriptionIcon(Lucide::ShieldCheck)
+            Stat::make('Kelas & Wali Aktif', "{$activeClasses} Kelas")
+                ->description("{$parentsCount} data orang tua/wali aktif")
+                ->descriptionIcon(Lucide::Users)
                 ->color('info'),
 
-            Stat::make('Aktivitas Audit Hari Ini', (string) $todayAuditCount)
-                ->description('Tercatat otomatis di audit_logs')
-                ->descriptionIcon(Lucide::Activity)
-                ->color('primary'),
+            Stat::make('Tahun Ajaran Aktif', $activeYear?->name ?? 'Belum Diatur')
+                ->description($schoolSetting?->school_name ?: 'SIMAK MADRASAH')
+                ->descriptionIcon(Lucide::CalendarRange)
+                ->color($activeYear ? 'primary' : 'warning'),
 
-            Stat::make('Identitas Madrasah', $schoolSetting?->school_name ?: 'Belum Diatur')
-                ->description($schoolSetting?->nsm ? "NSM: {$schoolSetting->nsm}" : 'Lengkapi profil madrasah di Pengaturan')
-                ->descriptionIcon(Lucide::School)
-                ->color($schoolSetting ? 'success' : 'warning'),
+            Stat::make('Pengguna & Audit Hari Ini', "{$activeUsers} Akun")
+                ->description("{$todayAuditCount} aktivitas tercatat hari ini")
+                ->descriptionIcon(Lucide::Activity)
+                ->color('gray'),
         ];
     }
 }

@@ -4,15 +4,28 @@ namespace App\Providers;
 
 use App\Enums\UserRole;
 use App\Listeners\HandleAuthEvents;
+use App\Models\AcademicYear;
 use App\Models\AuditLog;
+use App\Models\ParentProfile;
+use App\Models\SchoolClass;
 use App\Models\SchoolSetting;
+use App\Models\Semester;
+use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Observers\AcademicYearObserver;
+use App\Observers\ParentProfileObserver;
 use App\Observers\SchoolSettingObserver;
+use App\Observers\StudentObserver;
 use App\Observers\UserObserver;
+use App\Policies\AcademicYearPolicy;
 use App\Policies\AuditLogPolicy;
+use App\Policies\ParentProfilePolicy;
 use App\Policies\RolePolicy;
+use App\Policies\SchoolClassPolicy;
 use App\Policies\SchoolSettingPolicy;
+use App\Policies\SemesterPolicy;
+use App\Policies\StudentPolicy;
 use App\Policies\SystemSettingPolicy;
 use App\Policies\UserPolicy;
 use Carbon\Carbon;
@@ -50,9 +63,17 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(SchoolSetting::class, SchoolSettingPolicy::class);
         Gate::policy(SystemSetting::class, SystemSettingPolicy::class);
+        Gate::policy(AcademicYear::class, AcademicYearPolicy::class);
+        Gate::policy(Semester::class, SemesterPolicy::class);
+        Gate::policy(SchoolClass::class, SchoolClassPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(ParentProfile::class, ParentProfilePolicy::class);
 
         User::observe(UserObserver::class);
         SchoolSetting::observe(SchoolSettingObserver::class);
+        Student::observe(StudentObserver::class);
+        ParentProfile::observe(ParentProfileObserver::class);
+        AcademicYear::observe(AcademicYearObserver::class);
 
         Event::subscribe(HandleAuthEvents::class);
 

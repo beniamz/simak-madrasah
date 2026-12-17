@@ -21,6 +21,13 @@ class RolePermissionSeeder extends Seeder
             'ViewAny:AuditLog', 'View:AuditLog',
             'ViewAny:SchoolSetting', 'View:SchoolSetting', 'Update:SchoolSetting',
             'ViewAny:SystemSetting', 'Update:SystemSetting',
+
+            // Phase 2 — Data Master Akademik & Wali
+            'ViewAny:AcademicYear', 'View:AcademicYear', 'Create:AcademicYear', 'Update:AcademicYear', 'Delete:AcademicYear',
+            'ViewAny:Semester', 'View:Semester', 'Create:Semester', 'Update:Semester', 'Delete:Semester',
+            'ViewAny:SchoolClass', 'View:SchoolClass', 'Create:SchoolClass', 'Update:SchoolClass', 'Delete:SchoolClass', 'Restore:SchoolClass',
+            'ViewAny:Student', 'View:Student', 'Create:Student', 'Update:Student', 'Delete:Student', 'Restore:Student',
+            'ViewAny:ParentProfile', 'View:ParentProfile', 'Create:ParentProfile', 'Update:ParentProfile', 'Delete:ParentProfile', 'Restore:ParentProfile',
         ];
 
         foreach ($permissions as $permission) {
@@ -30,15 +37,27 @@ class RolePermissionSeeder extends Seeder
             ]);
         }
 
+        $readOnlyMasterPermissions = [
+            'ViewAny:AcademicYear', 'View:AcademicYear',
+            'ViewAny:Semester', 'View:Semester',
+            'ViewAny:SchoolClass', 'View:SchoolClass',
+            'ViewAny:Student', 'View:Student',
+            'ViewAny:ParentProfile', 'View:ParentProfile',
+        ];
+
         foreach (UserRole::cases() as $roleEnum) {
             $role = Role::query()->firstOrCreate([
                 'name' => $roleEnum->value,
                 'guard_name' => 'web',
             ]);
 
-            if ($roleEnum === UserRole::SuperAdmin) {
-                $role->syncPermissions($permissions);
-            }
+            match ($roleEnum) {
+                UserRole::SuperAdmin => $role->syncPermissions($permissions),
+                UserRole::Bendahara,
+                UserRole::PetugasPembayaran,
+                UserRole::KepalaMadrasah => $role->syncPermissions($readOnlyMasterPermissions),
+                UserRole::OrangTua => $role->syncPermissions([]),
+            };
         }
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();

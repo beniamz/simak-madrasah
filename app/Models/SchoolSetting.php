@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,6 +56,11 @@ class SchoolSetting extends Model
     public static function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+    }
+
+    public function activeAcademicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class, 'active_academic_year_id');
     }
 
     public function logoUrl(): ?string
