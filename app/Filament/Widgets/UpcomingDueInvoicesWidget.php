@@ -16,6 +16,8 @@ class UpcomingDueInvoicesWidget extends TableWidget
 
     protected static ?int $sort = 8;
 
+    protected int|string|array $columnSpan = 'full';
+
     public function table(Table $table): Table
     {
         $academicYearId = filled($this->pageFilters['academic_year_id'] ?? null)

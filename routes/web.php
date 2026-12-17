@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalChildController;
 use App\Http\Controllers\Portal\PortalDashboardController;
@@ -68,3 +69,7 @@ Route::middleware(['auth', 'active'])->prefix('admin/reports')->name('admin.repo
     Route::get('/{type}/pdf', [ReportExportController::class, 'pdf'])->name('pdf');
     Route::get('/{type}/excel', [ReportExportController::class, 'excel'])->name('excel');
 });
+
+Route::middleware(['auth', 'active'])
+    ->get('/admin/backups/{backup}/download', [BackupController::class, 'download'])
+    ->name('admin.backups.download');

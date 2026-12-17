@@ -38,6 +38,19 @@ class PaymentsByTypeChart extends ChartWidget
 
         $series = app(ReportService::class)->getPaymentsByTypeSeries($academicYearId, $start, $end);
 
+        if ($series['labels'] === []) {
+            return [
+                'datasets' => [
+                    [
+                        'label' => 'Belum ada pembayaran',
+                        'data' => [1],
+                        'backgroundColor' => ['#E2E8F0'],
+                    ],
+                ],
+                'labels' => ['Belum ada data pembayaran'],
+            ];
+        }
+
         return [
             'datasets' => [
                 [

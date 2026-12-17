@@ -15,6 +15,8 @@ class TopArrearsStudentsWidget extends TableWidget
 
     protected static ?int $sort = 7;
 
+    protected int|string|array $columnSpan = 'full';
+
     public function table(Table $table): Table
     {
         $academicYearId = filled($this->pageFilters['academic_year_id'] ?? null)

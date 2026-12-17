@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek **SIMAK MADRASAH** dicatat dalam berkas ini 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+### Added
+- **Phase 9 — Finalization & Deployment (Backup Terverifikasi, Penjadwalan, Audit Visual & Dokumentasi Produksi)**:
+  - Sistem backup dan pemulihan terintegrasi: [BackupService.php](file:///d:/laragon/www/simak-madrasah/app/Services/BackupService.php) (dump SQL portabel MySQL 8 + opsional lampiran privat & logo, arsip ZIP terkompresi, verifikasi integritas `ZipArchive::CHECKCONS`, isi SQL non-kosong, dan checksum SHA-256).
+  - Halaman Filament [BackupDatabasePage.php](file:///d:/laragon/www/simak-madrasah/app/Filament/Pages/BackupDatabasePage.php) + [backup-database-page.blade.php](file:///d:/laragon/www/simak-madrasah/resources/views/filament/pages/backup-database-page.blade.php), [BackupHistoryPolicy.php](file:///d:/laragon/www/simak-madrasah/app/Policies/BackupHistoryPolicy.php), dan [BackupController.php](file:///d:/laragon/www/simak-madrasah/app/Http/Controllers/BackupController.php) khusus peran **Super Admin**.
+  - Perintah CLI [RunBackupCommand.php](file:///d:/laragon/www/simak-madrasah/app/Console/Commands/RunBackupCommand.php) (`simak:backup`) serta penjadwalan otomatis di [console.php](file:///d:/laragon/www/simak-madrasah/routes/console.php) (harian database `02:00 WIB`, mingguan lengkap Ahad `03:00 WIB`).
+  - Pemolesan tampilan Dashboard & widget operasional (`PaymentsByTypeChart` *empty state* aman, `TopArrearsStudentsWidget` & `UpcomingDueInvoicesWidget` *full-width* anti-terpotong), dokumentasi lengkap instalasi, penggunaan, dan *deployment* Nginx/VPS di [README.md](file:///d:/laragon/www/simak-madrasah/README.md).
+  - Suite pengujian akhir [Phase9FinalizationTest.php](file:///d:/laragon/www/simak-madrasah/tests/Feature/Phase9FinalizationTest.php) (total 57 test, 421 assertions lulus).
+
 ## [0.9.0-phase8] - 2026-12-17
 ### Added
 - **Phase 8 — Reporting & Dashboard (Laporan Keuangan, PDF/Excel/Print & Dashboard Admin)**:
